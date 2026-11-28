@@ -28,6 +28,7 @@ export const WOLF_ONESHOT = ['wolfBite']
 
 // Full length of the bite, in seconds: crouch -> lunge -> snap -> recover.
 export const WOLF_BITE_DURATION = 1.15
+export const WOLF_HOWL_DURATION = 2.8
 
 // Gait speeds (rad/s of the leg cycle).
 export const WOLF_WALK_SPEED = 4.4
@@ -138,11 +139,13 @@ export function poseWolf(g, parts, t, osU, weights) {
   const rawRun =
     (weights.wolfRun ?? 0) + (weights.sprint ?? 0) + (weights.sprintArmed ?? 0)
   const rawBite = weights.wolfBite ?? 0
-  const idleExtra = Math.max(0, 1 - (rawIdle + rawWalk + rawRun + rawBite))
+  const rawHowl = weights.wolfHowl ?? 0
+  const idleExtra = Math.max(0, 1 - (rawIdle + rawWalk + rawRun + rawBite + rawHowl))
   const wIdle = rawIdle + idleExtra
   const wWalk = rawWalk
   const wRun = rawRun
   const wBite = rawBite
+  const wHowl = rawHowl
 
   // ---- accumulators ----
   // Root: pitch (nose down = +x), yaw, roll, forward slide and vertical offset.
@@ -280,6 +283,30 @@ export function poseWolf(g, parts, t, osU, weights) {
     tailX[0] += (-0.2 * wind + 0.3 * lunge) * wBite
     tailX[1] += (-0.1 * wind + 0.15 * lunge) * wBite
     tailY[0] += Math.sin(u * 8) * 0.1 * wBite
+  }
+
+  // ---- howl: plant the paws, lift the chest and throw the muzzle skyward ----
+  // A deliberate one-shot: crouch, raise the head, hold the howl, then settle.
+  if (wHowl > 0.001) {
+    const u = Math.min(WOLF_HOWL_DURATION, Math.max(0, osU))
+    const lift = smooth(clamp01(u / 0.72))
+    const settle = smooth(clamp01((u - 2.05) / 0.75))
+    const hold = lift * (1 - settle)
+    const breath = Math.sin(u * 15) * Math.exp(-Math.max(0, u - 0.55) * 1.1)
+    rootPitch += (-0.035 - 0.055 * hold) * wHowl
+    rootY += (0.025 * hold) * wHowl
+    neckX += (-0.72 * hold + 0.035 * breath) * wHowl
+    headX += (-0.9 * hold + 0.07 * breath) * wHowl
+    headY += Math.sin(u * 2.4) * 0.035 * hold * wHowl
+    jawX += (0.82 * hold + 0.045 * Math.sin(u * 18) * hold) * wHowl
+    tailX[0] += 0.22 * hold * wHowl
+    tailX[1] += 0.12 * hold * wHowl
+    tailX[2] += 0.08 * hold * wHowl
+    // Forelegs brace slightly while the hindquarters stay planted.
+    upX[0] += -0.08 * hold * wHowl
+    upX[1] += -0.08 * hold * wHowl
+    upX[2] += 0.035 * hold * wHowl
+    upX[3] += 0.035 * hold * wHowl
   }
 
   // ---- write root and joints ----
