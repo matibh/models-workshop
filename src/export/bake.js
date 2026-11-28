@@ -19,7 +19,12 @@ import {
   WOLF_WALK_SPEED,
   WOLF_RUN_SPEED,
   WOLF_BITE_DURATION,
+  WOLF_HOWL_DURATION,
 } from '../anim/wolfPose.js'
+import {
+  SLIME_HOP_SPEED, SLIME_ATTACK_DURATION,
+  GHOST_FLOAT_SPEED, GHOST_GLIDE_SPEED, GHOST_SCARE_DURATION,
+} from '../anim/specialPose.js'
 
 // Node names we keep as separate animation tracks (must match IdleAnimator).
 // Humanoid and wolf joints share the list: snapshot() skips the ones a given
@@ -31,6 +36,8 @@ export const ANIMATED_NODES = [
   // quadruped rig (see models/WolfBody.jsx)
   'Neck', 'WolfHead', 'Jaw', 'Tail1', 'Tail2', 'Tail3',
   'LegFL', 'ShinFL', 'LegFR', 'ShinFR', 'LegRL', 'ShinRL', 'LegRR', 'ShinRR',
+  // Single-transform rigs for the simple enemies.
+  'SlimeBody', 'GhostBody',
 ]
 
 // Track path for a node. `.` means the character root itself.
@@ -63,6 +70,13 @@ export const CLIPS = {
   wolfWalk: { loop: true, duration: (2 * Math.PI) / WOLF_WALK_SPEED },
   wolfRun: { loop: true, duration: (2 * Math.PI) / WOLF_RUN_SPEED },
   wolfBite: { loop: false, duration: WOLF_BITE_DURATION },
+  wolfHowl: { loop: false, duration: WOLF_HOWL_DURATION },
+  slimeIdle: { loop: true, duration: (2 * Math.PI) / 1.65 },
+  slimeHop: { loop: true, duration: (2 * Math.PI) / SLIME_HOP_SPEED },
+  slimeAttack: { loop: false, duration: SLIME_ATTACK_DURATION },
+  ghostFloat: { loop: true, duration: (2 * Math.PI) / GHOST_FLOAT_SPEED },
+  ghostGlide: { loop: true, duration: (2 * Math.PI) / GHOST_GLIDE_SPEED },
+  ghostScare: { loop: false, duration: GHOST_SCARE_DURATION },
 }
 
 const EPS = 1e-6
