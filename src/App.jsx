@@ -274,6 +274,16 @@ function App() {
     { id: 'wolfBite', name: 'mordida' },
     { id: 'wolfHowl', name: 'aullido' },
   ]
+  const slimeAnimations = [
+    { id: 'slimeIdle', name: 'idle' },
+    { id: 'slimeHop', name: 'saltar' },
+    { id: 'slimeAttack', name: 'embestida' },
+  ]
+  const ghostAnimations = [
+    { id: 'ghostFloat', name: 'flotar' },
+    { id: 'ghostGlide', name: 'deslizar' },
+    { id: 'ghostScare', name: 'asustar' },
+  ]
 
   // The imported .glb joins the character row as one more entry.
   const allVariants = useMemo(() => {
@@ -296,7 +306,13 @@ function App() {
   // The animation menu follows the selected rig: a wolf gets the quadruped
   // clips, everyone else the humanoid ones.
   const selectedVariant = allVariants.find((v) => v.id === selected)
-  const animList = selectedVariant?.rig === 'wolf' ? wolfAnimations : animations
+  const animList = selectedVariant?.rig === 'wolf'
+    ? wolfAnimations
+    : selectedVariant?.rig === 'slime'
+      ? slimeAnimations
+      : selectedVariant?.rig === 'ghost'
+        ? ghostAnimations
+        : animations
 
   const onImportFile = async (e) => {
     const file = e.target.files?.[0]
@@ -453,7 +469,9 @@ function App() {
                   // Wolf and humanoid clips do not overlap: land on the idle
                   // of the rig that was just selected.
                   if (v.rig === 'wolf') setAnim('wolfIdle')
-                  else if (anim.startsWith('wolf')) setAnim('idle')
+                  else if (v.rig === 'slime') setAnim('slimeIdle')
+                  else if (v.rig === 'ghost') setAnim('ghostFloat')
+                  else if (anim.startsWith('wolf') || anim.startsWith('slime') || anim.startsWith('ghost')) setAnim('idle')
                   setMenuOpen(false)
                 }}
                 style={{
@@ -503,7 +521,9 @@ function App() {
                     a.id === 'disparoM4' ||
                     a.id === 'disparoRailgun' ||
                     a.id === 'wolfBite' ||
-                    a.id === 'wolfHowl'
+                    a.id === 'wolfHowl' ||
+                    a.id === 'slimeAttack' ||
+                    a.id === 'ghostScare'
                   ) {
                     setReplay((r) => r + 1)
                   }
