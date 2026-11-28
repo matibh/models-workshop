@@ -547,7 +547,7 @@ function App() {
           </div>
         )}
 
-        {!worldMode && selectedVariant?.rig !== 'wolf' && weaponOpen && (
+        {!worldMode && !['wolf', 'slime', 'ghost'].includes(selectedVariant?.rig) && weaponOpen && (
           <div
             style={{
               display: 'flex',
@@ -684,8 +684,8 @@ function App() {
             Animación: {animList.find((a) => a.id === anim)?.name} {animOpen ? '▾' : '▴'}
           </button>
 
-          {/* A wolf has no hands: the inventory is meaningless on a quadruped. */}
-          {selectedVariant?.rig !== 'wolf' && (
+          {/* Enemy creatures and quadrupeds do not use the humanoid weapon inventory. */}
+          {!['wolf', 'slime', 'ghost'].includes(selectedVariant?.rig) && (
             <button
               onClick={() => setWeaponOpen((o) => !o)}
               style={{
