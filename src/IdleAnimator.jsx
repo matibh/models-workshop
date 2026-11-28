@@ -47,9 +47,9 @@ import { poseWolf, getWolfParts } from './anim/wolfPose.js'
 //
 // The actual pose math lives in ./anim/pose.js (poseCharacter) so it can be
 // reused off the render clock by the glTF baker (see ./export/bake.js).
-const MODES = ['idle', 'walk', 'walkRelax', 'walkGolem', 'march', 'sprint', 'sprintArmed', 'attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun', 'wolfIdle', 'wolfWalk', 'wolfRun', 'wolfBite']
+const MODES = ['idle', 'walk', 'walkRelax', 'walkGolem', 'march', 'sprint', 'sprintArmed', 'attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun', 'wolfIdle', 'wolfWalk', 'wolfRun', 'wolfBite', 'wolfHowl']
 // one-shot moves that play their envelope once on entering the mode
-const ONESHOT = ['attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun', 'wolfBite']
+const ONESHOT = ['attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun', 'wolfBite', 'wolfHowl']
 
 export default function IdleAnimator({ children, seed = 0, mode = 'idle', replay = 0, onRoot = null }) {
   const root = useRef()
