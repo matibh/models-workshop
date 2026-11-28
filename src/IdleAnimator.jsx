@@ -2,6 +2,7 @@
 import { useFrame } from '@react-three/fiber'
 import { poseCharacter } from './anim/pose.js'
 import { poseWolf, getWolfParts } from './anim/wolfPose.js'
+import { poseSlime, poseGhost, getSlimeParts, getGhostParts } from './anim/specialPose.js'
 
 // Gives a character life without any rigging beyond the named joint groups.
 //
@@ -47,14 +48,14 @@ import { poseWolf, getWolfParts } from './anim/wolfPose.js'
 //
 // The actual pose math lives in ./anim/pose.js (poseCharacter) so it can be
 // reused off the render clock by the glTF baker (see ./export/bake.js).
-const MODES = ['idle', 'walk', 'walkRelax', 'walkGolem', 'march', 'sprint', 'sprintArmed', 'attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun', 'wolfIdle', 'wolfWalk', 'wolfRun', 'wolfBite', 'wolfHowl']
+const MODES = ['idle', 'walk', 'walkRelax', 'walkGolem', 'march', 'sprint', 'sprintArmed', 'attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun', 'wolfIdle', 'wolfWalk', 'wolfRun', 'wolfBite', 'wolfHowl', 'slimeIdle', 'slimeHop', 'slimeAttack', 'ghostFloat', 'ghostGlide', 'ghostScare']
 // one-shot moves that play their envelope once on entering the mode
-const ONESHOT = ['attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun', 'wolfBite', 'wolfHowl']
+const ONESHOT = ['attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun', 'wolfBite', 'wolfHowl', 'slimeAttack', 'ghostScare']
 
 export default function IdleAnimator({ children, seed = 0, mode = 'idle', replay = 0, onRoot = null }) {
   const root = useRef()
   const parts = useRef(null)
-  const weights = useRef({ idle: 1, walk: 0, walkRelax: 0, walkGolem: 0, march: 0, sprint: 0, sprintArmed: 0, attack: 0, thrust: 0, slash: 0, golpeGolem: 0, disparo: 0, disparoM4: 0, disparoRailgun: 0, wolfIdle: 0, wolfWalk: 0, wolfRun: 0, wolfBite: 0, wolfHowl: 0 })
+  const weights = useRef({ idle: 1, walk: 0, walkRelax: 0, walkGolem: 0, march: 0, sprint: 0, sprintArmed: 0, attack: 0, thrust: 0, slash: 0, golpeGolem: 0, disparo: 0, disparoM4: 0, disparoRailgun: 0, wolfIdle: 0, wolfWalk: 0, wolfRun: 0, wolfBite: 0, wolfHowl: 0, slimeIdle: 0, slimeHop: 0, slimeAttack: 0, ghostFloat: 0, ghostGlide: 0, ghostScare: 0 })
   const oneshotRef = useRef({ mode: null, start: 0, replay: -1 })
 
   useFrame((state, delta) => {
@@ -85,12 +86,14 @@ export default function IdleAnimator({ children, seed = 0, mode = 'idle', replay
         pauldronR: q('PauldronR'),
         // Quadrupeds answer to their own evaluator; null on every other rig.
         wolfRig: getWolfParts(g),
+        slimeRig: getSlimeParts(g),
+        ghostRig: getGhostParts(g),
       }
     }
     const p = parts.current
     // Props (trees, etc.) have no character joints. Leave their transforms
     // alone so a walk clip does not tip the whole model over.
-    if (!p.wolfRig && !p.legL && !p.legR && !p.armL && !p.armR && !p.head) return
+    if (!p.wolfRig && !p.slimeRig && !p.ghostRig && !p.legL && !p.legR && !p.armL && !p.armR && !p.head) return
 
     // ease each mode weight toward its target so switches never snap. The delta
     // is clamped: a clock reset (e.g. the still-frame capture in the workshop)
@@ -119,6 +122,8 @@ export default function IdleAnimator({ children, seed = 0, mode = 'idle', replay
     const t = state.clock.elapsedTime + seed * 1.7
 
     if (p.wolfRig) poseWolf(g, p.wolfRig, t, osU, weights.current)
+    else if (p.slimeRig) poseSlime(g, p.slimeRig, t, osU, weights.current)
+    else if (p.ghostRig) poseGhost(g, p.ghostRig, t, osU, weights.current)
     else poseCharacter(g, p, t, osU, weights.current)
   })
 
