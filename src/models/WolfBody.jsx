@@ -286,7 +286,7 @@ function Joint({ joint }) {
   )
 }
 
-export default function WolfBody({ position = [0, 0, 0], skin }) {
+export default function WolfBody({ position = [0, 0, 0], skin, scale = [1, 1, 1] }) {
   const model = useMemo(() => kit(skin), [skin])
   const joints = useMemo(
     () => compileModel(wolf(), { recipes: model.recipes, families: model.families }),
@@ -297,7 +297,7 @@ export default function WolfBody({ position = [0, 0, 0], skin }) {
   // `rig` is the flag the animator and the menus look for: this body is driven
   // by wolfPose.js, not by the humanoid pose evaluator.
   return (
-    <group position={position} name={skin.id} userData={{ rig: 'wolf' }}>
+    <group position={position} scale={scale} name={skin.id} userData={{ rig: 'wolf' }}>
       {joints.map((joint) => (
         <Joint key={joint.name ?? 'root'} joint={joint} />
       ))}
