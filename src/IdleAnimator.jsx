@@ -54,7 +54,7 @@ const ONESHOT = ['attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM
 export default function IdleAnimator({ children, seed = 0, mode = 'idle', replay = 0, onRoot = null }) {
   const root = useRef()
   const parts = useRef(null)
-  const weights = useRef({ idle: 1, walk: 0, walkRelax: 0, walkGolem: 0, march: 0, sprint: 0, sprintArmed: 0, attack: 0, thrust: 0, slash: 0, golpeGolem: 0, disparo: 0, disparoM4: 0, disparoRailgun: 0, wolfIdle: 0, wolfWalk: 0, wolfRun: 0, wolfBite: 0 })
+  const weights = useRef({ idle: 1, walk: 0, walkRelax: 0, walkGolem: 0, march: 0, sprint: 0, sprintArmed: 0, attack: 0, thrust: 0, slash: 0, golpeGolem: 0, disparo: 0, disparoM4: 0, disparoRailgun: 0, wolfIdle: 0, wolfWalk: 0, wolfRun: 0, wolfBite: 0, wolfHowl: 0 })
   const oneshotRef = useRef({ mode: null, start: 0, replay: -1 })
 
   useFrame((state, delta) => {
