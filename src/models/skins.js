@@ -854,6 +854,24 @@ export const WOLF_SKIN = {
   },
 }
 
+// Heavier palette variant used by the Big Wolf elite enemy.
+export const BIG_WOLF_SKIN = {
+  ...WOLF_SKIN,
+  id: 'big_wolf',
+  name: 'Big Wolf',
+  palette: {
+    ...WOLF_SKIN.palette,
+    fur: '#55545a',
+    furShade: '#39383f',
+    furDark: '#25242a',
+    belly: '#b6aa9b',
+    bellyShade: '#918477',
+    leg: '#34333a',
+    legShade: '#242329',
+    eye: '#ff9b32',
+  },
+}
+
 // A selectable prop, not a dressing of the recruit. Palette keys:
 //   bark / barkShade / barkDark   trunk, roots, branches
 //   leaf / leafLite / leafShade   canopy blobs
