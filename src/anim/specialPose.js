@@ -73,7 +73,7 @@ export function poseGhost(root, parts, t, osU, weights) {
   const glide = (weights.ghostGlide ?? 0) + (weights.walk ?? 0) + (weights.sprint ?? 0) + (weights.sprintArmed ?? 0)
   const scare = weights.ghostScare ?? 0
 
-  let y = 0.035
+  let y = 0.16
   let z = 0
   let sx = 1
   let sy = 1
