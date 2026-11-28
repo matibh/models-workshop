@@ -1,7 +1,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
+// GitHub Pages project site: https://matibh.github.io/models-workshop/
 export default defineConfig({
+  base: '/models-workshop/',
   plugins: [react()],
 })
