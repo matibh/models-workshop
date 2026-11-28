@@ -272,6 +272,7 @@ function App() {
     { id: 'wolfWalk', name: 'caminar' },
     { id: 'wolfRun', name: 'correr' },
     { id: 'wolfBite', name: 'mordida' },
+    { id: 'wolfHowl', name: 'aullido' },
   ]
 
   // The imported .glb joins the character row as one more entry.
@@ -501,7 +502,8 @@ function App() {
                     a.id === 'disparo' ||
                     a.id === 'disparoM4' ||
                     a.id === 'disparoRailgun' ||
-                    a.id === 'wolfBite'
+                    a.id === 'wolfBite' ||
+                    a.id === 'wolfHowl'
                   ) {
                     setReplay((r) => r + 1)
                   }
