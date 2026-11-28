@@ -14,6 +14,7 @@ import RockPileBody from './RockPileBody'
 import ChestBody from './ChestBody'
 import DragonBody from './DragonBody'
 import WolfBody from './WolfBody'
+import BigWolfBody from './BigWolfBody'
 import {
   SKINS,
   SKELETON_SKIN,
@@ -22,6 +23,7 @@ import {
   NEW_GOLEM_SKIN,
   DRAGON_SKIN,
   WOLF_SKIN,
+  BIG_WOLF_SKIN,
   TREE_SKIN,
   CACTUS_SKIN,
   PINE_SKIN,
@@ -141,6 +143,18 @@ const extraDefs = [
     tagY: 1.95,
     slot: 3.4,
     cam: { dist: 4.8, y: 1.5, targetY: 0.85 },
+  },
+  {
+    id: BIG_WOLF_SKIN.id,
+    name: 'Big Wolf',
+    Component: BigWolfBody,
+    skin: BIG_WOLF_SKIN,
+    rig: 'wolf',
+    ringRadius: 1.25,
+    tagY: 2.25,
+    slot: 4.5,
+    cam: { dist: 6.2, y: 2.0, targetY: 1.0 },
+    shadowHalf: 5.5,
   },
   {
     id: TREE_SKIN.id,
