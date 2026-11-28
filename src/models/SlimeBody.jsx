@@ -26,23 +26,23 @@ export default function SlimeBody({ skin }) {
         </mesh>
 
         {/* Face points toward +Z, matching the rest of the workshop models. */}
-        <mesh position={[-0.19, 0.66, 0.455]}>
+        <mesh position={[-0.19, 0.66, 0.52]}>
           <sphereGeometry args={[0.075, 8, 6]} />
           <meshStandardMaterial color={p.eye} roughness={0.24} />
         </mesh>
-        <mesh position={[0.19, 0.66, 0.455]}>
+        <mesh position={[0.19, 0.66, 0.52]}>
           <sphereGeometry args={[0.075, 8, 6]} />
           <meshStandardMaterial color={p.eye} roughness={0.24} />
         </mesh>
-        <mesh position={[-0.207, 0.684, 0.515]}>
+        <mesh position={[-0.207, 0.684, 0.58]}>
           <sphereGeometry args={[0.022, 6, 5]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[0.173, 0.684, 0.515]}>
+        <mesh position={[0.173, 0.684, 0.58]}>
           <sphereGeometry args={[0.022, 6, 5]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[0, 0.43, 0.52]}>
+        <mesh position={[0, 0.43, 0.56]}>
           <boxGeometry args={[0.14, 0.035, 0.025]} />
           <meshStandardMaterial color={p.mouth} />
         </mesh>
