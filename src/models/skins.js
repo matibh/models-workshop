@@ -835,6 +835,18 @@ export const DRAGON_SKIN = {
 //   mouth / tongue                mouth cavity and tongue
 //   eye                           iris (it also glows a hair, so it reads at
 //                                 workshop distance)
+export const SLIME_SKIN = {
+  id: 'slime',
+  name: 'Slime',
+  palette: { body: '#64d64b', bodyLight: '#a4f47b', puddle: '#3cae37', eye: '#183021', mouth: '#183021' },
+}
+
+export const GHOST_SKIN = {
+  id: 'ghost',
+  name: 'Ghost',
+  palette: { body: '#d7f4ee', glow: '#78d9cb', eye: '#29444e' },
+}
+
 export const WOLF_SKIN = {
   id: 'wolf',
   name: 'Lobo',
