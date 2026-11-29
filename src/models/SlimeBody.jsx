@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
 import { MeshStandardMaterial } from 'three'
 
-function Block({ name, position, scale, material, rotation = [0, 0, 0] }) {
+// The slime is a creature made from a few large, readable masses.  The named
+// groups are kept stable because the workshop animator addresses them directly.
+function Box({ name, position, scale, material, rotation = [0, 0, 0] }) {
   return (
     <mesh name={name} position={position} scale={scale} rotation={rotation} material={material} castShadow receiveShadow>
       <boxGeometry args={[1, 1, 1]} />
@@ -9,7 +11,7 @@ function Block({ name, position, scale, material, rotation = [0, 0, 0] }) {
   )
 }
 
-function Blob({ position, scale, material, rotation = [0, 0, 0] }) {
+function Facet({ position, scale, material, rotation = [0, 0, 0] }) {
   return (
     <mesh position={position} scale={scale} rotation={rotation} material={material} castShadow receiveShadow>
       <dodecahedronGeometry args={[0.5, 0]} />
@@ -17,15 +19,15 @@ function Blob({ position, scale, material, rotation = [0, 0, 0] }) {
   )
 }
 
-function Orb({ position, scale, material }) {
+function Eye({ position, material }) {
   return (
-    <mesh position={position} scale={scale} material={material} castShadow>
-      <sphereGeometry args={[0.5, 8, 6]} />
+    <mesh position={position} scale={[0.105, 0.13, 0.07]} material={material} castShadow>
+      <sphereGeometry args={[1, 8, 6]} />
     </mesh>
   )
 }
 
-function Spike({ position, scale, material, rotation = [0, 0, 0] }) {
+function Taper({ position, scale, material, rotation = [0, 0, 0] }) {
   return (
     <mesh position={position} scale={scale} rotation={rotation} material={material} castShadow>
       <coneGeometry args={[0.5, 1, 5, 1]} />
@@ -33,137 +35,124 @@ function Spike({ position, scale, material, rotation = [0, 0, 0] }) {
   )
 }
 
+function Arm({ side, m }) {
+  const left = side === 'L'
+  const s = left ? -1 : 1
+  return (
+    <group name={`SlimeArm${side}`} position={[s * 0.59, 1.48, 0]}>
+      {/* Long, sloping upper arm: broad at the shoulder, narrow at the wrist. */}
+      <mesh position={[s * 0.035, -0.34, 0]} rotation={[0, 0, -s * 0.08]} material={m.body} castShadow receiveShadow>
+        <cylinderGeometry args={[0.17, 0.23, 0.72, 6, 1]} />
+      </mesh>
+      <Facet position={[s * 0.03, -0.13, 0.02]} scale={[0.23, 0.22, 0.22]} material={m.light} />
+      <Facet position={[-s * 0.11, -0.5, 0.04]} scale={[0.14, 0.18, 0.13]} material={m.mid} />
+
+      <group name={`SlimeElbow${side}`} position={[s * 0.06, -0.72, 0]}>
+        <Facet position={[0, 0, 0]} scale={[0.2, 0.2, 0.2]} material={m.body} />
+        {/* Forearm hangs lower than the elbow and ends in a wide goo palm. */}
+        <mesh position={[s * 0.025, -0.28, 0.015]} rotation={[0, 0, s * 0.05]} material={m.body} castShadow receiveShadow>
+          <cylinderGeometry args={[0.12, 0.19, 0.58, 6, 1]} />
+        </mesh>
+        <Facet position={[0, -0.56, 0.06]} scale={[0.2, 0.18, 0.17]} material={m.mid} />
+        <Facet position={[s * 0.035, -0.58, 0.13]} scale={[0.17, 0.14, 0.1]} material={m.light} />
+        {/* Three thick tapered fingers; asymmetry makes the silhouette less mechanical. */}
+        <Taper position={[-0.13, -0.77, 0.16]} scale={[0.13, 0.34, 0.12]} rotation={[0, 0, -0.12]} material={m.body} />
+        <Taper position={[0, -0.82, 0.18]} scale={[0.14, 0.4, 0.13]} material={m.light} />
+        <Taper position={[0.13, -0.75, 0.14]} scale={[0.12, 0.3, 0.11]} rotation={[0, 0, 0.16]} material={m.mid} />
+        <Facet position={[-0.17, -0.63, 0.08]} scale={[0.08, 0.12, 0.09]} material={m.light} />
+      </group>
+    </group>
+  )
+}
+
+function Leg({ side, m }) {
+  const left = side === 'L'
+  const s = left ? -1 : 1
+  return (
+    <group name={`SlimeLeg${side}`} position={[s * 0.25, 0.68, 0]}>
+      <mesh position={[0, -0.1, 0]} material={m.body} castShadow receiveShadow>
+        <cylinderGeometry args={[0.16, 0.19, 0.31, 6, 1]} />
+      </mesh>
+      <Facet position={[s * 0.035, -0.2, 0.015]} scale={[0.18, 0.13, 0.18]} material={m.light} />
+      <group name={`SlimeKnee${side}`} position={[0, -0.25, 0]}>
+        <Facet position={[0, -0.04, 0]} scale={[0.17, 0.16, 0.17]} material={m.mid} />
+        <Box position={[0, -0.17, 0.07]} scale={[0.34, 0.16, 0.42]} material={m.body} />
+        <Facet position={[s * 0.08, -0.12, 0.24]} scale={[0.1, 0.08, 0.1]} material={m.light} />
+        <Facet position={[-s * 0.09, -0.12, 0.24]} scale={[0.09, 0.07, 0.09]} material={m.mid} />
+      </group>
+    </group>
+  )
+}
+
 export default function SlimeBody({ skin }) {
   const m = useMemo(() => ({
-    hide: new MeshStandardMaterial({ color: '#91d34b', roughness: 0.72, flatShading: true }),
-    ridge: new MeshStandardMaterial({ color: '#c8f477', roughness: 0.7, flatShading: true }),
-    mid: new MeshStandardMaterial({ color: '#69b83d', roughness: 0.82, flatShading: true }),
-    dark: new MeshStandardMaterial({ color: '#3d702e', roughness: 0.95, flatShading: true }),
-    shade: new MeshStandardMaterial({ color: '#294c25', roughness: 1, flatShading: true }),
-    socket: new MeshStandardMaterial({ color: '#11190d', roughness: 1, flatShading: true }),
-    eye: new MeshStandardMaterial({ color: '#fff071', emissive: '#dbc72c', emissiveIntensity: 1.55, roughness: 0.18 }),
-    pupil: new MeshStandardMaterial({ color: '#20220c', roughness: 0.32 }),
-    tongue: new MeshStandardMaterial({ color: '#d3485d', roughness: 0.66, flatShading: true }),
-    tongueLight: new MeshStandardMaterial({ color: '#f0787d', roughness: 0.62, flatShading: true }),
-    tooth: new MeshStandardMaterial({ color: '#f5e9c8', roughness: 0.82, flatShading: true }),
-    claw: new MeshStandardMaterial({ color: '#47732c', roughness: 0.92, flatShading: true }),
+    body: new MeshStandardMaterial({ color: '#83ce43', roughness: 0.68, flatShading: true }),
+    light: new MeshStandardMaterial({ color: '#c5f477', roughness: 0.62, flatShading: true }),
+    mid: new MeshStandardMaterial({ color: '#5cae35', roughness: 0.78, flatShading: true }),
+    dark: new MeshStandardMaterial({ color: '#315d2b', roughness: 0.9, flatShading: true }),
+    socket: new MeshStandardMaterial({ color: '#14200f', roughness: 0.92, flatShading: true }),
+    eye: new MeshStandardMaterial({ color: '#fff078', emissive: '#d9c52a', emissiveIntensity: 1.7, roughness: 0.18 }),
+    pupil: new MeshStandardMaterial({ color: '#20250d', roughness: 0.35 }),
+    mouth: new MeshStandardMaterial({ color: '#171b11', roughness: 1, flatShading: true }),
+    tooth: new MeshStandardMaterial({ color: '#f3e8ca', roughness: 0.78, flatShading: true }),
+    core: new MeshStandardMaterial({ color: '#b9ed61', emissive: '#6b9e2c', emissiveIntensity: 0.18, roughness: 0.48 }),
   }), [])
 
   return (
     <group name={skin.id} userData={{ rig: 'slime' }}>
       <group name="SlimeBody">
-        {/* A hunched, broad torso with uneven goo bulges instead of a clean cube. */}
-        <Block name="SlimeTorso" position={[0, 1.02, 0]} scale={[0.84, 0.86, 0.68]} material={m.hide} />
-        <Blob position={[-0.34, 1.31, 0.02]} scale={[0.28, 0.3, 0.34]} material={m.mid} />
-        <Blob position={[0.34, 1.25, 0.02]} scale={[0.3, 0.28, 0.32]} material={m.hide} />
-        <Block position={[0, 1.18, 0.35]} scale={[0.49, 0.38, 0.045]} material={m.mid} />
-        <Block position={[0, 1.19, 0.38]} scale={[0.34, 0.23, 0.035]} material={m.ridge} />
-        <Block position={[-0.23, 1.02, 0.386]} scale={[0.1, 0.27, 0.025]} rotation={[0, 0, 0.12]} material={m.dark} />
-        <Block position={[0.02, 0.98, 0.39]} scale={[0.08, 0.2, 0.025]} rotation={[0, 0, -0.08]} material={m.dark} />
-        <Block position={[0.24, 1.04, 0.386]} scale={[0.1, 0.25, 0.025]} rotation={[0, 0, -0.12]} material={m.dark} />
-        <Blob position={[-0.39, 0.78, 0.25]} scale={[0.15, 0.24, 0.13]} material={m.ridge} rotation={[0, 0, -0.25]} />
-        <Blob position={[0.37, 0.88, 0.28]} scale={[0.14, 0.2, 0.12]} material={m.mid} rotation={[0, 0, 0.24]} />
-        <Blob position={[-0.43, 1.46, -0.02]} scale={[0.2, 0.18, 0.24]} material={m.ridge} />
-        <Blob position={[0.43, 1.42, -0.02]} scale={[0.2, 0.16, 0.23]} material={m.mid} />
-        {/* A few raised ridges and hanging drops break up the flat silhouette. */}
-        <Spike position={[-0.31, 1.55, -0.02]} scale={[0.13, 0.25, 0.13]} rotation={[0, 0, -0.42]} material={m.ridge} />
-        <Spike position={[0.32, 1.52, -0.04]} scale={[0.11, 0.2, 0.11]} rotation={[0, 0, 0.38]} material={m.mid} />
-        <Blob position={[-0.42, 0.63, 0.15]} scale={[0.09, 0.16, 0.1]} material={m.ridge} />
-        <Blob position={[0.43, 0.69, 0.12]} scale={[0.08, 0.13, 0.09]} material={m.ridge} />
+        {/* Compact, powerful body: a wide chest tapering into a soft belly. */}
+        <Facet position={[0, 1.08, 0]} scale={[0.92, 0.76, 0.68]} material={m.body} />
+        <Facet position={[0, 0.79, 0.02]} scale={[0.68, 0.43, 0.58]} material={m.mid} />
+        <Facet position={[0, 1.36, -0.015]} scale={[0.82, 0.43, 0.62]} material={m.body} />
+        <Facet position={[-0.38, 1.26, 0.02]} scale={[0.27, 0.28, 0.3]} material={m.light} />
+        <Facet position={[0.39, 1.23, 0.02]} scale={[0.25, 0.24, 0.29]} material={m.mid} />
+        {/* A luminous gel core visible beneath the translucent-looking surface. */}
+        <Facet position={[0, 1.07, 0.34]} scale={[0.23, 0.29, 0.09]} material={m.core} />
+        <Facet position={[0, 1.08, 0.405]} scale={[0.11, 0.17, 0.045]} material={m.light} />
+        {/* Small surface ridges, not armor plates or clothing. */}
+        <Taper position={[-0.36, 1.55, -0.03]} scale={[0.12, 0.23, 0.12]} rotation={[0, 0, -0.38]} material={m.light} />
+        <Taper position={[0.36, 1.53, -0.04]} scale={[0.1, 0.19, 0.1]} rotation={[0, 0, 0.42]} material={m.mid} />
+        <Facet position={[-0.43, 0.78, 0.13]} scale={[0.13, 0.18, 0.12]} material={m.light} />
+        <Facet position={[0.42, 0.88, 0.1]} scale={[0.12, 0.16, 0.11]} material={m.mid} />
 
-        <group name="SlimeHead" position={[0, 1.83, 0]}>
-          {/* Oversized square head, slightly lopsided and chipped at the crown. */}
-          <Block name="SlimeHeadShape" scale={[1.18, 1.04, 0.98]} material={m.hide} />
-          <Blob position={[-0.47, 0.35, 0.02]} scale={[0.2, 0.27, 0.32]} material={m.ridge} rotation={[0, 0, -0.24]} />
-          <Blob position={[0.48, 0.3, -0.02]} scale={[0.19, 0.24, 0.29]} material={m.mid} rotation={[0, 0, 0.2]} />
-          <Block position={[-0.36, 0.49, 0.2]} scale={[0.38, 0.13, 0.22]} rotation={[0, 0, -0.12]} material={m.ridge} />
-          <Block position={[0.38, 0.43, 0.18]} scale={[0.31, 0.12, 0.2]} rotation={[0, 0, 0.16]} material={m.mid} />
-          <Spike position={[-0.47, 0.5, 0.04]} scale={[0.12, 0.21, 0.12]} rotation={[0, 0, -0.42]} material={m.mid} />
-          <Spike position={[0.49, 0.46, 0.02]} scale={[0.1, 0.17, 0.1]} rotation={[0, 0, 0.48]} material={m.ridge} />
-          <Blob position={[0.02, 0.56, -0.37]} scale={[0.27, 0.14, 0.2]} material={m.dark} />
+        {/* Huge head is the defining feature: broad, heavy and slightly uneven. */}
+        <group name="SlimeHead" position={[0, 1.91, 0]}>
+          <Facet name="SlimeHeadShape" position={[0, 0.08, 0]} scale={[1.28, 1.18, 1.12]} material={m.body} />
+          <Box position={[0, -0.32, 0.16]} scale={[0.82, 0.28, 0.66]} material={m.mid} />
+          <Facet position={[-0.49, 0.28, 0.03]} scale={[0.22, 0.3, 0.27]} material={m.light} />
+          <Facet position={[0.5, 0.25, -0.015]} scale={[0.2, 0.27, 0.25]} material={m.mid} />
+          {/* Crown folds and two hanging gel drips. */}
+          <Facet position={[-0.24, 0.57, -0.08]} scale={[0.29, 0.14, 0.27]} material={m.light} />
+          <Taper position={[-0.43, -0.18, 0.31]} scale={[0.11, 0.28, 0.1]} rotation={[0, 0, Math.PI]} material={m.light} />
+          <Taper position={[0.43, -0.22, 0.3]} scale={[0.1, 0.22, 0.09]} rotation={[0, 0, Math.PI]} material={m.mid} />
 
-          {/* Deep, uneven eye sockets, glowing eyes and narrow vertical pupils. */}
-          <Block position={[-0.26, 0.1, 0.493]} scale={[0.34, 0.29, 0.055]} rotation={[0, 0, -0.15]} material={m.socket} />
-          <Block position={[0.25, 0.07, 0.493]} scale={[0.33, 0.27, 0.055]} rotation={[0, 0, 0.14]} material={m.socket} />
-          <Block position={[-0.25, 0.27, 0.51]} scale={[0.4, 0.1, 0.08]} rotation={[0, 0, 0.2]} material={m.dark} />
-          <Block position={[0.25, 0.24, 0.51]} scale={[0.37, 0.1, 0.08]} rotation={[0, 0, -0.18]} material={m.dark} />
-          <Orb position={[-0.25, 0.09, 0.55]} scale={[0.15, 0.16, 0.1]} material={m.eye} />
-          <Orb position={[0.25, 0.06, 0.55]} scale={[0.14, 0.15, 0.1]} material={m.eye} />
-          <Block position={[-0.25, 0.09, 0.641]} scale={[0.045, 0.12, 0.025]} material={m.pupil} />
-          <Block position={[0.25, 0.06, 0.641]} scale={[0.04, 0.11, 0.025]} material={m.pupil} />
-          <Blob position={[-0.42, -0.03, 0.48]} scale={[0.09, 0.12, 0.06]} material={m.ridge} />
-          <Blob position={[0.42, -0.06, 0.48]} scale={[0.09, 0.12, 0.06]} material={m.mid} />
+          {/* Narrow, recessed eyes under heavy brows. */}
+          <Box position={[-0.25, 0.12, 0.516]} scale={[0.34, 0.25, 0.06]} rotation={[0, 0, -0.12]} material={m.socket} />
+          <Box position={[0.25, 0.1, 0.516]} scale={[0.34, 0.25, 0.06]} rotation={[0, 0, 0.16]} material={m.socket} />
+          <Box position={[-0.25, 0.28, 0.53]} scale={[0.4, 0.11, 0.09]} rotation={[0, 0, 0.16]} material={m.dark} />
+          <Box position={[0.25, 0.25, 0.53]} scale={[0.4, 0.11, 0.09]} rotation={[0, 0, -0.2]} material={m.dark} />
+          <Eye position={[-0.25, 0.1, 0.56]} material={m.eye} />
+          <Eye position={[0.25, 0.08, 0.56]} material={m.eye} />
+          <Box position={[-0.25, 0.1, 0.625]} scale={[0.035, 0.12, 0.025]} material={m.pupil} />
+          <Box position={[0.25, 0.08, 0.625]} scale={[0.035, 0.12, 0.025]} material={m.pupil} />
 
-          {/* Torn-open mouth with an offset jaw, irregular fangs and a loose tongue. */}
-          <Block position={[0, -0.28, 0.49]} scale={[0.62, 0.29, 0.075]} material={m.socket} />
-          <Block position={[0.02, -0.45, 0.48]} scale={[0.5, 0.1, 0.09]} rotation={[0, 0, -0.04]} material={m.dark} />
-          <Spike position={[-0.23, -0.18, 0.55]} scale={[0.105, 0.2, 0.085]} rotation={[0, 0, Math.PI]} material={m.tooth} />
-          <Spike position={[-0.04, -0.17, 0.56]} scale={[0.075, 0.14, 0.07]} rotation={[0, 0, Math.PI]} material={m.tooth} />
-          <Spike position={[0.18, -0.18, 0.55]} scale={[0.1, 0.19, 0.08]} rotation={[0, 0, Math.PI]} material={m.tooth} />
-          <Spike position={[0.28, -0.37, 0.55]} scale={[0.07, 0.13, 0.07]} material={m.tooth} />
-          <group name="SlimeTongue" position={[0.05, -0.42, 0.57]} rotation={[0.16, 0, -0.09]}>
-            <Block position={[0, -0.11, 0]} scale={[0.16, 0.22, 0.07]} material={m.tongue} />
-            <Block position={[0.025, -0.27, 0.015]} scale={[0.19, 0.18, 0.075]} rotation={[0, 0, 0.12]} material={m.tongue} />
-            <Blob position={[0.035, -0.37, 0.025]} scale={[0.1, 0.09, 0.07]} material={m.tongueLight} />
+          {/* Wide crooked mouth with two unmistakable fangs. */}
+          <Box position={[0, -0.28, 0.51]} scale={[0.56, 0.23, 0.075]} rotation={[0, 0, -0.035]} material={m.mouth} />
+          <Box position={[0, -0.41, 0.49]} scale={[0.45, 0.075, 0.07]} material={m.dark} />
+          <Taper position={[-0.19, -0.18, 0.56]} scale={[0.1, 0.2, 0.09]} rotation={[0, 0, Math.PI]} material={m.tooth} />
+          <Taper position={[0.2, -0.18, 0.56]} scale={[0.1, 0.18, 0.09]} rotation={[0, 0, Math.PI]} material={m.tooth} />
+          <Taper position={[0.04, -0.37, 0.56]} scale={[0.07, 0.12, 0.07]} material={m.tooth} />
+          {/* Keep the animated tongue pivot, but make the detail restrained. */}
+          <group name="SlimeTongue" position={[0.02, -0.36, 0.57]}>
+            <Facet position={[0, -0.08, 0]} scale={[0.09, 0.12, 0.06]} material={m.mid} />
           </group>
         </group>
 
-        {/* Long, drooping arms. Joint groups and names stay compatible with the rig. */}
-        <group name="SlimeArmL" position={[-0.56, 1.37, 0]}>
-          <Block position={[0, -0.19, 0]} scale={[0.39, 0.48, 0.37]} rotation={[0, 0, -0.14]} material={m.hide} />
-          <Blob position={[-0.12, -0.36, 0.12]} scale={[0.14, 0.19, 0.13]} material={m.ridge} />
-          <Blob position={[0.11, -0.4, -0.03]} scale={[0.15, 0.2, 0.15]} material={m.mid} />
-          <group name="SlimeElbowL" position={[0, -0.52, 0]}>
-            <Block position={[0, -0.18, 0]} scale={[0.3, 0.4, 0.3]} rotation={[0, 0, 0.1]} material={m.hide} />
-            <Blob position={[-0.04, -0.38, 0.06]} scale={[0.22, 0.2, 0.2]} material={m.mid} />
-            <Block position={[-0.02, -0.42, 0.08]} scale={[0.31, 0.16, 0.27]} material={m.dark} />
-            <Blob position={[-0.02, -0.42, 0.12]} scale={[0.23, 0.12, 0.2]} material={m.ridge} />
-            <Blob position={[-0.02, -0.59, 0.12]} scale={[0.2, 0.17, 0.18]} material={m.hide} />
-            <Spike position={[-0.17, -0.66, 0.18]} scale={[0.095, 0.22, 0.09]} rotation={[0, 0, Math.PI]} material={m.claw} />
-            <Spike position={[0, -0.7, 0.2]} scale={[0.1, 0.25, 0.1]} rotation={[0, 0, Math.PI]} material={m.ridge} />
-            <Spike position={[0.16, -0.64, 0.17]} scale={[0.09, 0.2, 0.09]} rotation={[0, 0, Math.PI]} material={m.claw} />
-            <Blob position={[-0.19, -0.53, -0.03]} scale={[0.1, 0.15, 0.11]} material={m.ridge} />
-          </group>
-        </group>
-
-        <group name="SlimeArmR" position={[0.56, 1.37, 0]}>
-          <Block position={[0, -0.19, 0]} scale={[0.39, 0.48, 0.37]} rotation={[0, 0, 0.14]} material={m.hide} />
-          <Blob position={[0.12, -0.36, 0.12]} scale={[0.14, 0.19, 0.13]} material={m.ridge} />
-          <Blob position={[-0.11, -0.4, -0.03]} scale={[0.15, 0.2, 0.15]} material={m.mid} />
-          <group name="SlimeElbowR" position={[0, -0.52, 0]}>
-            <Block position={[0, -0.18, 0]} scale={[0.3, 0.4, 0.3]} rotation={[0, 0, -0.1]} material={m.hide} />
-            <Blob position={[0.04, -0.38, 0.06]} scale={[0.22, 0.2, 0.2]} material={m.mid} />
-            <Block position={[0.02, -0.42, 0.08]} scale={[0.31, 0.16, 0.27]} material={m.dark} />
-            <Blob position={[0.02, -0.42, 0.12]} scale={[0.23, 0.12, 0.2]} material={m.ridge} />
-            <Blob position={[0.02, -0.59, 0.12]} scale={[0.2, 0.17, 0.18]} material={m.hide} />
-            <Spike position={[-0.16, -0.64, 0.17]} scale={[0.09, 0.2, 0.09]} rotation={[0, 0, Math.PI]} material={m.claw} />
-            <Spike position={[0.02, -0.7, 0.2]} scale={[0.1, 0.25, 0.1]} rotation={[0, 0, Math.PI]} material={m.ridge} />
-            <Spike position={[0.17, -0.66, 0.18]} scale={[0.095, 0.22, 0.09]} rotation={[0, 0, Math.PI]} material={m.claw} />
-            <Blob position={[0.19, -0.53, -0.03]} scale={[0.1, 0.15, 0.11]} material={m.ridge} />
-          </group>
-        </group>
-
-        {/* Short, sturdy legs and broad feet keep the low, shambling stance. */}
-        <group name="SlimeLegL" position={[-0.25, 0.66, 0]}>
-          <Block position={[0, -0.08, 0]} scale={[0.35, 0.3, 0.35]} material={m.hide} />
-          <Blob position={[-0.08, -0.18, 0.03]} scale={[0.16, 0.16, 0.16]} material={m.ridge} />
-          <group name="SlimeKneeL" position={[0, -0.2, 0]}>
-            <Block position={[0, -0.08, 0]} scale={[0.3, 0.22, 0.3]} material={m.dark} />
-            <Block position={[0, -0.2, 0.1]} scale={[0.4, 0.15, 0.43]} material={m.hide} />
-            <Blob position={[-0.12, -0.15, 0.27]} scale={[0.1, 0.09, 0.1]} material={m.ridge} />
-            <Blob position={[0.12, -0.15, 0.27]} scale={[0.09, 0.08, 0.09]} material={m.mid} />
-          </group>
-        </group>
-        <group name="SlimeLegR" position={[0.25, 0.66, 0]}>
-          <Block position={[0, -0.08, 0]} scale={[0.35, 0.3, 0.35]} material={m.hide} />
-          <Blob position={[0.08, -0.18, 0.03]} scale={[0.16, 0.16, 0.16]} material={m.mid} />
-          <group name="SlimeKneeR" position={[0, -0.2, 0]}>
-            <Block position={[0, -0.08, 0]} scale={[0.3, 0.22, 0.3]} material={m.dark} />
-            <Block position={[0, -0.2, 0.1]} scale={[0.4, 0.15, 0.43]} material={m.hide} />
-            <Blob position={[-0.12, -0.15, 0.27]} scale={[0.09, 0.08, 0.09]} material={m.mid} />
-            <Blob position={[0.12, -0.15, 0.27]} scale={[0.1, 0.09, 0.1]} material={m.ridge} />
-          </group>
-        </group>
+        <Arm side="L" m={m} />
+        <Arm side="R" m={m} />
+        <Leg side="L" m={m} />
+        <Leg side="R" m={m} />
       </group>
     </group>
   )
