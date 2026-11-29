@@ -17,6 +17,7 @@ import WolfBody from './WolfBody'
 import BigWolfBody from './BigWolfBody'
 import SlimeBody from './SlimeBody'
 import SlimeZombieBody from './SlimeZombieBody'
+import CubeSlimeZombieBody from './CubeSlimeZombieBody'
 import GhostBody from './GhostBody'
 import {
   SKINS,
@@ -29,6 +30,7 @@ import {
   BIG_WOLF_SKIN,
   SLIME_SKIN,
   SLIME_ZOMBIE_SKIN,
+  CUBE_SLIME_ZOMBIE_SKIN,
   GHOST_SKIN,
   TREE_SKIN,
   CACTUS_SKIN,
@@ -183,6 +185,17 @@ const extraDefs = [
     tagY: 3.48,
     slot: 5.2,
     cam: { dist: 7.6, y: 2.75, targetY: 1.65 },
+  },
+  {
+    id: CUBE_SLIME_ZOMBIE_SKIN.id,
+    name: CUBE_SLIME_ZOMBIE_SKIN.name,
+    Component: CubeSlimeZombieBody,
+    skin: CUBE_SLIME_ZOMBIE_SKIN,
+    rig: 'cubeSlime',
+    ringRadius: 1.9,
+    tagY: 3.05,
+    slot: 5.3,
+    cam: { dist: 7.0, y: 2.5, targetY: 1.45 },
   },
   {
     id: GHOST_SKIN.id,

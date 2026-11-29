@@ -12,6 +12,7 @@ import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js'
 import { poseCharacter } from '../anim/pose.js'
 import { poseWolf, getWolfParts, WOLF_MODES } from '../anim/wolfPose.js'
 import { poseSlime, poseGhost, getSlimeParts, getGhostParts, SLIME_MODES, GHOST_MODES } from '../anim/specialPose.js'
+import { poseCubeSlimeZombie, getCubeSlimeZombieParts, CUBE_SLIME_ZOMBIE_MODES } from '../anim/cubeSlimeZombiePose.js'
 import { buildClip, CLIPS, ANIMATED_NODES } from './bake.js'
 
 // Snapshot the animated nodes (and root) of the character group.
@@ -29,7 +30,7 @@ function snapshot(g) {
 
 // Make a fresh weight object for a single mode.
 function pureWeights(mode) {
-  const w = { idle: 0, walk: 0, walkRelax: 0, walkGolem: 0, march: 0, sprint: 0, sprintArmed: 0, attack: 0, thrust: 0, slash: 0, golpeGolem: 0, disparo: 0, disparoM4: 0, disparoRailgun: 0, wolfIdle: 0, wolfWalk: 0, wolfRun: 0, wolfBite: 0, wolfHowl: 0, slimeIdle: 0, slimeWalk: 0, slimeHop: 0, slimeAttack: 0, slimeHit: 0, slimeDeath: 0, ghostFloat: 0, ghostGlide: 0, ghostScare: 0 }
+  const w = { idle: 0, walk: 0, walkRelax: 0, walkGolem: 0, march: 0, sprint: 0, sprintArmed: 0, attack: 0, thrust: 0, slash: 0, golpeGolem: 0, disparo: 0, disparoM4: 0, disparoRailgun: 0, wolfIdle: 0, wolfWalk: 0, wolfRun: 0, wolfBite: 0, wolfHowl: 0, slimeIdle: 0, slimeWalk: 0, slimeHop: 0, slimeAttack: 0, slimeHit: 0, slimeDeath: 0, cubeSlimeIdle: 0, cubeSlimeWalk: 0, cubeSlimeRun: 0, cubeSlimeAttack: 0, cubeSlimeJump: 0, ghostFloat: 0, ghostGlide: 0, ghostScare: 0 }
   if (w[mode] !== undefined) w[mode] = 1
   return w
 }
@@ -65,10 +66,11 @@ export function captureClip(group, mode, { fps = 30, seed = 0, rootName = 'Root'
   const { duration } = CLIPS[mode] || { duration: 1 }
   const samples = []
   // A wolf answers to its own evaluator; every other rig uses the humanoid one.
+  const cubeSlime = getCubeSlimeZombieParts(group)
   const wolf = getWolfParts(group)
   const slime = getSlimeParts(group)
   const ghost = getGhostParts(group)
-  const parts = wolf || slime || ghost || humanoidParts(group)
+  const parts = cubeSlime || wolf || slime || ghost || humanoidParts(group)
 
   const weights = pureWeights(mode)
   const steps = Math.round(duration * fps) + 1
@@ -76,7 +78,8 @@ export function captureClip(group, mode, { fps = 30, seed = 0, rootName = 'Root'
     const t = i / fps
     // For loops, sample a full period; for one-shots same (duration matches the move).
     const osU = t
-    if (wolf) poseWolf(group, parts, t + seed * 1.7, osU, weights)
+    if (cubeSlime) poseCubeSlimeZombie(group, parts, t + seed * 1.7, osU, weights)
+    else if (wolf) poseWolf(group, parts, t + seed * 1.7, osU, weights)
     else if (slime) poseSlime(group, parts, t + seed * 1.7, osU, weights)
     else if (ghost) poseGhost(group, parts, t + seed * 1.7, osU, weights)
     else poseCharacter(group, parts, t + seed * 1.7, osU, weights)
@@ -98,18 +101,21 @@ export async function exportCharacterGlb(group, options = {}) {
   const root = group.clone(true)
   // A wolf is a quadruped: exporting the humanoid clip list would bake a row of
   // static tracks. Detect the rig on the clone and pick its own clip set.
+  const isCubeSlime = !!getCubeSlimeZombieParts(root)
   const isWolf = !!getWolfParts(root)
   const isSlime = !!getSlimeParts(root)
   const isGhost = !!getGhostParts(root)
   const modes =
     options.modes ||
-    (isWolf
-      ? WOLF_MODES.concat(['wolfHowl'])
-      : isSlime
-        ? SLIME_MODES
-        : isGhost
-          ? GHOST_MODES
-          : ['idle', 'walk', 'walkRelax', 'walkGolem', 'march', 'sprint', 'sprintArmed', 'attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun'])
+    (isCubeSlime
+      ? CUBE_SLIME_ZOMBIE_MODES
+      : isWolf
+        ? WOLF_MODES.concat(['wolfHowl'])
+        : isSlime
+          ? SLIME_MODES
+          : isGhost
+            ? GHOST_MODES
+            : ['idle', 'walk', 'walkRelax', 'walkGolem', 'march', 'sprint', 'sprintArmed', 'attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun'])
   // Outline shells are a render trick: in an engine they would export as black
   // blobs around every piece, so the copy leaves them behind.
   const shells = []

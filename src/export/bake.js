@@ -25,6 +25,9 @@ import {
   SLIME_HOP_SPEED, SLIME_WALK_SPEED, SLIME_ATTACK_DURATION, SLIME_HIT_DURATION, SLIME_DEATH_DURATION,
   GHOST_FLOAT_SPEED, GHOST_GLIDE_SPEED, GHOST_SCARE_DURATION,
 } from '../anim/specialPose.js'
+import {
+  CUBE_SLIME_WALK_SPEED, CUBE_SLIME_RUN_SPEED, CUBE_SLIME_ATTACK_DURATION, CUBE_SLIME_JUMP_DURATION,
+} from '../anim/cubeSlimeZombiePose.js'
 
 // Node names we keep as separate animation tracks (must match IdleAnimator).
 // Humanoid and wolf joints share the list: snapshot() skips the ones a given
@@ -43,6 +46,12 @@ export const ANIMATED_NODES = [
   'SlimeDripArmL', 'SlimeDripArmR', 'SlimeDripTongue',
   'SlimeDripTorsoL', 'SlimeDripTorsoR', 'SlimeDripWaist',
   'SlimeDeathChunk1', 'SlimeDeathChunk2', 'SlimeDeathChunk3', 'SlimeDeathChunk4',
+  'CubeSlimeBody', 'CubeSlimeTorso', 'CubeSlimeHead', 'CubeSlimeArmL', 'CubeSlimeArmR',
+  'CubeSlimeElbowL', 'CubeSlimeElbowR', 'CubeSlimeHandL', 'CubeSlimeHandR',
+  'CubeSlimeLegL', 'CubeSlimeLegR', 'CubeSlimeKneeL', 'CubeSlimeKneeR',
+  'CubeSlimeFootL', 'CubeSlimeFootR', 'CubeSlimeJaw', 'CubeSlimeTongue',
+  'CubeSlimeDripArmL', 'CubeSlimeDripArmR', 'CubeSlimeDripTongue',
+  'CubeSlimeDripTorsoL', 'CubeSlimeDripTorsoR', 'CubeSlimeDripWaist',
   'GhostBody', 'GhostArmL', 'GhostArmR',
 ]
 
@@ -83,6 +92,11 @@ export const CLIPS = {
   slimeAttack: { loop: false, duration: SLIME_ATTACK_DURATION },
   slimeHit: { loop: false, duration: SLIME_HIT_DURATION },
   slimeDeath: { loop: false, duration: SLIME_DEATH_DURATION },
+  cubeSlimeIdle: { loop: true, duration: 2 * Math.PI / 1.8 },
+  cubeSlimeWalk: { loop: true, duration: 2 * Math.PI / CUBE_SLIME_WALK_SPEED },
+  cubeSlimeRun: { loop: true, duration: 2 * Math.PI / CUBE_SLIME_RUN_SPEED },
+  cubeSlimeAttack: { loop: false, duration: CUBE_SLIME_ATTACK_DURATION },
+  cubeSlimeJump: { loop: false, duration: CUBE_SLIME_JUMP_DURATION },
   ghostFloat: { loop: true, duration: (2 * Math.PI) / GHOST_FLOAT_SPEED },
   ghostGlide: { loop: true, duration: (2 * Math.PI) / GHOST_GLIDE_SPEED },
   ghostScare: { loop: false, duration: GHOST_SCARE_DURATION },

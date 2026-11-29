@@ -848,6 +848,20 @@ export const SLIME_ZOMBIE_SKIN = {
   },
 }
 
+export const CUBE_SLIME_ZOMBIE_SKIN = {
+  id: 'cube_slime_zombie',
+  name: 'Cube Slime Zombie',
+  palette: {
+    body: '#83D52B',
+    bodyLight: '#A1E83B',
+    bodyMid: '#65AA25',
+    bodyDark: '#355D20',
+    eye: '#F6FF24',
+    tongue: '#E85D47',
+    pants: '#44302C',
+  },
+}
+
 export const SLIME_SKIN = {
   id: 'slime',
   name: 'Slime',

@@ -282,6 +282,13 @@ function App() {
     { id: 'slimeHit', name: 'recibir daño' },
     { id: 'slimeDeath', name: 'muerte' },
   ]
+  const cubeSlimeAnimations = [
+    { id: 'cubeSlimeIdle', name: 'idle' },
+    { id: 'cubeSlimeWalk', name: 'caminar' },
+    { id: 'cubeSlimeRun', name: 'correr' },
+    { id: 'cubeSlimeAttack', name: 'ataque' },
+    { id: 'cubeSlimeJump', name: 'salto' },
+  ]
   const ghostAnimations = [
     { id: 'ghostFloat', name: 'flotar' },
     { id: 'ghostGlide', name: 'deslizar' },
@@ -311,9 +318,11 @@ function App() {
   const selectedVariant = allVariants.find((v) => v.id === selected)
   const animList = selectedVariant?.rig === 'wolf'
     ? wolfAnimations
-    : selectedVariant?.rig === 'slime'
-      ? slimeAnimations
-      : selectedVariant?.rig === 'ghost'
+    : selectedVariant?.rig === 'cubeSlime'
+      ? cubeSlimeAnimations
+      : selectedVariant?.rig === 'slime'
+        ? slimeAnimations
+        : selectedVariant?.rig === 'ghost'
         ? ghostAnimations
         : animations
 
@@ -473,8 +482,9 @@ function App() {
                   // of the rig that was just selected.
                   if (v.rig === 'wolf') setAnim('wolfIdle')
                   else if (v.rig === 'slime') setAnim('slimeIdle')
+                  else if (v.rig === 'cubeSlime') setAnim('cubeSlimeIdle')
                   else if (v.rig === 'ghost') setAnim('ghostFloat')
-                  else if (anim.startsWith('wolf') || anim.startsWith('slime') || anim.startsWith('ghost')) setAnim('idle')
+                  else if (anim.startsWith('wolf') || anim.startsWith('slime') || anim.startsWith('cubeSlime') || anim.startsWith('ghost')) setAnim('idle')
                   setMenuOpen(false)
                 }}
                 style={{
@@ -526,6 +536,8 @@ function App() {
                     a.id === 'wolfBite' ||
                     a.id === 'wolfHowl' ||
                     a.id === 'slimeAttack' ||
+                    a.id === 'cubeSlimeAttack' ||
+                    a.id === 'cubeSlimeJump' ||
                     a.id === 'ghostScare'
                   ) {
                     setReplay((r) => r + 1)
