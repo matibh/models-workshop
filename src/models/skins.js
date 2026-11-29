@@ -838,13 +838,26 @@ export const DRAGON_SKIN = {
 export const SLIME_SKIN = {
   id: 'slime',
   name: 'Slime',
-  palette: { body: '#64d64b', bodyLight: '#a4f47b', puddle: '#3cae37', eye: '#183021', mouth: '#183021' },
+  palette: {
+    body: '#64d64b',
+    bodyLight: '#b6ff8c',
+    puddle: '#3cae37',
+    eye: '#183021',
+    mouth: '#183021',
+    tongue: '#f17c9a',
+    cheek: '#ff9aab',
+  },
 }
 
 export const GHOST_SKIN = {
   id: 'ghost',
   name: 'Ghost',
-  palette: { body: '#d7f4ee', glow: '#78d9cb', eye: '#29444e' },
+  palette: {
+    body: '#dffbf6',
+    glow: '#78d9cb',
+    eye: '#a9fff0',
+    eyeSocket: '#29444e',
+  },
 }
 
 export const WOLF_SKIN = {
