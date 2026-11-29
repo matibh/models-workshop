@@ -167,9 +167,9 @@ const extraDefs = [
     skin: SLIME_SKIN,
     rig: 'slime',
     ringRadius: 0.9,
-    tagY: 2.55,
+    tagY: 3.18,
     slot: 3.4,
-    cam: { dist: 5.3, y: 2.1, targetY: 1.15 },
+    cam: { dist: 5.8, y: 2.15, targetY: 1.5 },
   },
   {
     id: GHOST_SKIN.id,
