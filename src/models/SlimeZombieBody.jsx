@@ -161,7 +161,7 @@ function Arm({ side, m, g }) {
 function Leg({ side, m, g }) {
   const sign = side === 'L' ? -1 : 1
   const knee = [sign * 0.06, -0.34, 0.03]
-  const ankle = [sign * 0.15, -0.36, 0.13]
+  const ankle = [sign * 0.15, side === 'L' ? -0.42 : -0.39, 0.13]
   const toes = [-0.19, 0, 0.19]
   return (
     <group name={'SlimeLeg' + side} position={[sign * 0.28, 0.94, -0.02]}>
