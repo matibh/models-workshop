@@ -835,6 +835,19 @@ export const DRAGON_SKIN = {
 //   mouth / tongue                mouth cavity and tongue
 //   eye                           iris (it also glows a hair, so it reads at
 //                                 workshop distance)
+export const SLIME_ZOMBIE_SKIN = {
+  id: 'slime_zombie',
+  name: 'Slime Zombie',
+  palette: {
+    body: '#79DC43',
+    bodyLight: '#B0F46A',
+    bodyDark: '#477D2C',
+    rotten: '#71813B',
+    rottenDark: '#34452B',
+    eye: '#D7ED4A',
+  },
+}
+
 export const SLIME_SKIN = {
   id: 'slime',
   name: 'Slime',

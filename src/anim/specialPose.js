@@ -20,6 +20,8 @@ export const GHOST_MODES = ['ghostFloat', 'ghostGlide', 'ghostScare']
 export function getSlimeParts(root) {
   const body = root.getObjectByName('SlimeBody')
   if (!body) return null
+  const legL = root.getObjectByName('SlimeLegL')
+  const legR = root.getObjectByName('SlimeLegR')
   return {
     body,
     head: root.getObjectByName('SlimeHead'),
@@ -27,8 +29,10 @@ export function getSlimeParts(root) {
     armR: root.getObjectByName('SlimeArmR'),
     elbowL: root.getObjectByName('SlimeElbowL'),
     elbowR: root.getObjectByName('SlimeElbowR'),
-    legL: root.getObjectByName('SlimeLegL'),
-    legR: root.getObjectByName('SlimeLegR'),
+    legL,
+    legR,
+    legRestL: legL?.position.clone(),
+    legRestR: legR?.position.clone(),
     kneeL: root.getObjectByName('SlimeKneeL'),
     kneeR: root.getObjectByName('SlimeKneeR'),
     footL: root.getObjectByName('SlimeFootL'),
@@ -106,13 +110,13 @@ export function poseSlime(root, parts, t, osU, weights) {
   if (parts.elbowR) parts.elbowR.rotation.x = -0.04 + Math.max(0, rightArmSwing) * 0.12
 
   if (parts.legL) {
-    parts.legL.position.y = 0.34 + leftLift
-    parts.legL.position.z = leftStride * 0.035 * walk
+    parts.legL.position.y = (parts.legRestL?.y ?? 0.34) + leftLift
+    parts.legL.position.z = (parts.legRestL?.z ?? 0) + leftStride * 0.035 * walk
     parts.legL.rotation.x = leftLegSwing
   }
   if (parts.legR) {
-    parts.legR.position.y = 0.34 + rightLift
-    parts.legR.position.z = rightStride * 0.035 * walk
+    parts.legR.position.y = (parts.legRestR?.y ?? 0.34) + rightLift
+    parts.legR.position.z = (parts.legRestR?.z ?? 0) + rightStride * 0.035 * walk
     parts.legR.rotation.x = rightLegSwing
   }
   if (parts.kneeL) parts.kneeL.rotation.x = leftKneeFlex
