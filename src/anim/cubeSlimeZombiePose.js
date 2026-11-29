@@ -46,18 +46,23 @@ export function poseCubeSlimeZombie(root, parts, t, osU, weights) {
   const attack = weights.cubeSlimeAttack ?? 0
   const jump = weights.cubeSlimeJump ?? 0
   const locomotion = walk + run
-  const speed = CUBE_SLIME_WALK_SPEED * walk + CUBE_SLIME_RUN_SPEED * run
-  const phase = t * speed
-  const strideL = Math.sin(phase)
-  const strideR = Math.sin(phase + Math.PI)
+  // Separate gait clocks prevent phase acceleration when walk/run weights crossfade.
+  const walkPhase = t * CUBE_SLIME_WALK_SPEED
+  const runPhase = t * CUBE_SLIME_RUN_SPEED
+  const walkWaveL = Math.sin(walkPhase)
+  const walkWaveR = Math.sin(walkPhase + Math.PI)
+  const runWaveL = Math.sin(runPhase)
+  const runWaveR = Math.sin(runPhase + Math.PI)
+  const strideL = walkWaveL * walk + runWaveL * run
+  const strideR = walkWaveR * walk + runWaveR * run
 
   let y = Math.sin(t * 1.8) * 0.025 * idle
   let pitch = 0.075 * idle + 0.14 * walk + 0.30 * run
   let yaw = Math.sin(t * 0.65) * 0.025 * idle
   let roll = Math.sin(t * 1.3) * 0.012 * idle
   if (locomotion > 0) {
-    y += (0.025 + Math.abs(Math.sin(phase * 2)) * 0.035) * locomotion
-    yaw += Math.sin(phase * 0.5) * 0.018 * locomotion
+    y += (0.025 + Math.abs(strideL) * 0.035) * locomotion
+    yaw += (Math.sin(walkPhase * 0.5) * walk + Math.sin(runPhase * 0.5) * run) * 0.018
   }
   if (parts.body) {
     parts.body.position.set(0, y, 0)
@@ -73,21 +78,21 @@ export function poseCubeSlimeZombie(root, parts, t, osU, weights) {
     )
   }
 
-  const armPulseL = -strideL * (0.15 * walk + 0.30 * run) + Math.sin(t * 1.7) * 0.025 * idle
-  const armPulseR = -strideR * (0.15 * walk + 0.30 * run) - Math.sin(t * 1.7) * 0.025 * idle
+  const armPulseL = -walkWaveL * 0.15 * walk - runWaveL * 0.30 * run + Math.sin(t * 1.7) * 0.025 * idle
+  const armPulseR = -walkWaveR * 0.15 * walk - runWaveR * 0.30 * run - Math.sin(t * 1.7) * 0.025 * idle
   if (parts.armL) parts.armL.rotation.set(0.08 + armPulseL - 0.12 * run, 0.30 + 0.12 * walk + 0.25 * run, 0.035)
   if (parts.armR) parts.armR.rotation.set(0.08 + armPulseR - 0.12 * run, -0.30 - 0.12 * walk - 0.25 * run, -0.035)
   if (parts.elbowL) parts.elbowL.rotation.set(-0.12 - 0.30 * locomotion, 0, 0.06)
   if (parts.elbowR) parts.elbowR.rotation.set(-0.12 - 0.30 * locomotion, 0, -0.06)
-  if (parts.handL) parts.handL.rotation.set(0.02 + 0.05 * locomotion, 0, Math.sin(phase) * 0.035 * locomotion)
-  if (parts.handR) parts.handR.rotation.set(0.02 + 0.05 * locomotion, 0, -Math.sin(phase) * 0.035 * locomotion)
+  if (parts.handL) parts.handL.rotation.set(0.02 + 0.05 * locomotion, 0, strideL * 0.035)
+  if (parts.handR) parts.handR.rotation.set(0.02 + 0.05 * locomotion, 0, -strideR * 0.035)
 
-  const liftL = Math.max(0, strideL) * (0.12 * walk + 0.20 * run)
-  const liftR = Math.max(0, strideR) * (0.12 * walk + 0.20 * run)
-  const legL = -strideL * (0.22 * walk + 0.34 * run)
-  const legR = -strideR * (0.22 * walk + 0.34 * run)
-  const kneeL = Math.max(0, -strideL) * (0.20 * walk + 0.38 * run)
-  const kneeR = Math.max(0, -strideR) * (0.20 * walk + 0.38 * run)
+  const liftL = Math.max(0, walkWaveL) * 0.12 * walk + Math.max(0, runWaveL) * 0.20 * run
+  const liftR = Math.max(0, walkWaveR) * 0.12 * walk + Math.max(0, runWaveR) * 0.20 * run
+  const legL = -walkWaveL * 0.22 * walk - runWaveL * 0.34 * run
+  const legR = -walkWaveR * 0.22 * walk - runWaveR * 0.34 * run
+  const kneeL = Math.max(0, -walkWaveL) * 0.20 * walk + Math.max(0, -runWaveL) * 0.38 * run
+  const kneeR = Math.max(0, -walkWaveR) * 0.20 * walk + Math.max(0, -runWaveR) * 0.38 * run
   if (parts.legL) {
     parts.legL.position.y = (parts.legRestL?.y ?? 0.72) + liftL
     parts.legL.rotation.x = legL
@@ -98,16 +103,16 @@ export function poseCubeSlimeZombie(root, parts, t, osU, weights) {
   }
   if (parts.kneeL) parts.kneeL.rotation.x = kneeL
   if (parts.kneeR) parts.kneeR.rotation.x = kneeR
-  if (parts.footL) parts.footL.rotation.x = -legL - kneeL + Math.max(0, strideL) * 0.05 * locomotion
-  if (parts.footR) parts.footR.rotation.x = -legR - kneeR + Math.max(0, strideR) * 0.05 * locomotion
+  if (parts.footL) parts.footL.rotation.x = -legL - kneeL + (Math.max(0, walkWaveL) * walk + Math.max(0, runWaveL) * run) * 0.05
+  if (parts.footR) parts.footR.rotation.x = -legR - kneeR + (Math.max(0, walkWaveR) * walk + Math.max(0, runWaveR) * run) * 0.05
 
   if (parts.jaw) parts.jaw.rotation.x = 0
   if (parts.tongue) {
-    parts.tongue.rotation.set(Math.sin(t * 1.5) * 0.025 * idle, 0, Math.sin(t * 1.7) * 0.045 * idle + Math.sin(phase) * 0.045 * locomotion)
+    parts.tongue.rotation.set(Math.sin(t * 1.5) * 0.025 * idle, 0, Math.sin(t * 1.7) * 0.045 * idle + strideL * 0.045)
     parts.tongue.scale.set(1, 1, 1)
   }
   for (const [i, drip] of (parts.drips ?? []).entries()) {
-    drip.rotation.z = Math.sin(t * 2.2 + i * 1.3) * 0.035 * idle + Math.sin(phase + i) * 0.02 * locomotion
+    drip.rotation.z = Math.sin(t * 2.2 + i * 1.3) * 0.035 * idle + (Math.sin(walkPhase + i) * walk + Math.sin(runPhase + i) * run) * 0.02
     drip.rotation.x = Math.cos(t * 1.8 + i) * 0.02 * idle
   }
 

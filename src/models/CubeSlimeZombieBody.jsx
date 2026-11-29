@@ -54,12 +54,12 @@ function Arm({ side, m }) {
 function Leg({ side, m }) {
   const sign = side === 'L' ? -1 : 1
   return (
-    <group name={'CubeSlimeLeg' + side} position={[sign * 0.22, 0.72, -0.045]}>
-      <Cube name={'CubeSlimeThigh' + side} position={[0, -0.08, 0]} scale={[0.25, 0.30, 0.28]} material={m.greenDark} />
-      <group name={'CubeSlimeKnee' + side} position={[0, -0.23, 0]}>
+    <group name={'CubeSlimeLeg' + side} position={[sign * 0.22, 0.63, -0.045]}>
+      <Cube name={'CubeSlimeThigh' + side} position={[0, -0.065, 0]} scale={[0.25, 0.26, 0.28]} material={m.greenDark} />
+      <group name={'CubeSlimeKnee' + side} position={[0, -0.17, 0]}>
         <Cube scale={[0.23, 0.20, 0.25]} material={m.greenLight} />
-        <Cube name={'CubeSlimeShin' + side} position={[0, -0.17, 0]} scale={[0.22, 0.34, 0.24]} material={m.green} />
-        <group name={'CubeSlimeFoot' + side} position={[0, -0.37, 0]}>
+        <Cube name={'CubeSlimeShin' + side} position={[0, -0.14, 0]} scale={[0.22, 0.28, 0.24]} material={m.green} />
+        <group name={'CubeSlimeFoot' + side} position={[0, -0.35, 0]}>
           <Cube name={'CubeSlimeFootBase' + side} position={[0, -0.02, 0.115]} scale={[0.40, 0.18, 0.48]} material={m.greenLight} />
           <Cube name={'CubeSlimeToe' + side + '1'} position={[-0.13, -0.02, 0.315]} scale={[0.13, 0.18, 0.24]} material={m.green} />
           <Cube name={'CubeSlimeToe' + side + '2'} position={[0, -0.015, 0.34]} scale={[0.13, 0.19, 0.27]} material={m.greenLight} />
@@ -92,8 +92,10 @@ export default function CubeSlimeZombieBody({ skin }) {
       <group name="CubeSlimeBody">
         {/* Compact green torso, layered shoulders and blocky slime stains. */}
         <group name="CubeSlimeTorso" position={[0, 1.35, 0]} rotation={[0.08, 0, 0]}>
-          <Cube name="CubeSlimeChest" scale={[0.68, 0.70, 0.50]} material={m.greenMid} />
-          <Cube position={[0, 0.20, 0.235]} scale={[0.47, 0.29, 0.045]} material={m.green} />
+          <Cube name="CubeSlimeChest" scale={[0.74, 0.68, 0.55]} material={m.greenMid} />
+          <Cube name="CubeSlimeBelly" position={[0, -0.16, 0.20]} scale={[0.78, 0.43, 0.40]} material={m.green} />
+          <Cube position={[0, -0.16, 0.415]} scale={[0.48, 0.23, 0.055]} material={m.greenLight} />
+          <Cube position={[0, 0.20, 0.255]} scale={[0.50, 0.26, 0.045]} material={m.green} />
           <Cube position={[-0.30, 0.28, 0.08]} rotation={[0, 0, -0.12]} scale={[0.17, 0.25, 0.21]} material={m.greenDark} />
           <Cube position={[0.30, 0.17, -0.05]} rotation={[0, 0, 0.12]} scale={[0.18, 0.27, 0.20]} material={m.greenLight} />
           <Cube position={[-0.22, -0.22, 0.26]} scale={[0.12, 0.10, 0.035]} material={m.greenDark} />
