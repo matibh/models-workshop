@@ -7,11 +7,13 @@ const smooth = (v) => {
 
 export const SLIME_HOP_SPEED = 5.6
 export const SLIME_ATTACK_DURATION = 0.82
+export const SLIME_HIT_DURATION = 0.58
+export const SLIME_DEATH_DURATION = 1.25
 export const GHOST_FLOAT_SPEED = 1.55
 export const GHOST_GLIDE_SPEED = 2.25
 export const GHOST_SCARE_DURATION = 1.05
 
-export const SLIME_MODES = ['slimeIdle', 'slimeHop', 'slimeAttack']
+export const SLIME_MODES = ['slimeIdle', 'walk', 'slimeHop', 'slimeAttack', 'slimeHit', 'slimeDeath']
 export const GHOST_MODES = ['ghostFloat', 'ghostGlide', 'ghostScare']
 
 export function getSlimeParts(root) {
@@ -45,6 +47,8 @@ export function poseSlime(root, parts, t, osU, weights) {
   const idle = (weights.slimeIdle ?? 0) + (weights.idle ?? 0)
   const hop = (weights.slimeHop ?? 0) + (weights.walk ?? 0) + (weights.sprint ?? 0) + (weights.sprintArmed ?? 0)
   const attack = weights.slimeAttack ?? 0
+  const hit = weights.slimeHit ?? 0
+  const death = weights.slimeDeath ?? 0
   const phase = t * SLIME_HOP_SPEED
 
   let y = 0
@@ -102,6 +106,67 @@ export function poseSlime(root, parts, t, osU, weights) {
     if (parts.legR) parts.legR.rotation.x = (0.12 * crouch - 0.12 * lunge) * attack + parts.legR.rotation.x * (1 - attack)
     if (parts.kneeL) parts.kneeL.rotation.x = (0.32 * crouch + 0.08 * lunge) * attack + parts.kneeL.rotation.x * (1 - attack)
     if (parts.kneeR) parts.kneeR.rotation.x = (0.32 * crouch + 0.08 * lunge) * attack + parts.kneeR.rotation.x * (1 - attack)
+  }
+
+  // Hit: a fast recoil through the shoulders and head, then a clean return.
+  if (hit > 0.001) {
+    const u = Math.min(SLIME_HIT_DURATION, Math.max(0, osU))
+    const pulse = smooth(u / 0.045) * (1 - smooth((u - 0.08) / 0.42))
+    const w = hit * pulse
+    y += 0.025 * w
+    pitch += 0.2 * w
+    sx -= 0.045 * w
+    sy += 0.045 * w
+    sz -= 0.035 * w
+    if (parts.head) {
+      parts.head.rotation.x += 0.22 * w
+      parts.head.rotation.z += 0.08 * w
+    }
+    if (parts.armL) {
+      parts.armL.rotation.x += (-0.58 - parts.armL.rotation.x) * w
+      parts.armL.rotation.z -= 0.12 * w
+    }
+    if (parts.armR) {
+      parts.armR.rotation.x += (-0.62 - parts.armR.rotation.x) * w
+      parts.armR.rotation.z += 0.12 * w
+    }
+    if (parts.elbowL) parts.elbowL.rotation.x += (0.42 - parts.elbowL.rotation.x) * w
+    if (parts.elbowR) parts.elbowR.rotation.x += (0.42 - parts.elbowR.rotation.x) * w
+    if (parts.legL) parts.legL.rotation.x += (0.12 - parts.legL.rotation.x) * w
+    if (parts.legR) parts.legR.rotation.x += (0.12 - parts.legR.rotation.x) * w
+  }
+
+  // Death: the mass settles into a readable low, collapsed voxel pose.
+  // The body pivot remains at floor level, so the squash never lifts the feet.
+  if (death > 0.001) {
+    const u = Math.min(SLIME_DEATH_DURATION, Math.max(0, osU))
+    const collapse = smooth(u / 0.72)
+    const settle = smooth((u - 0.24) / 0.72)
+    const w = death * collapse
+    y -= 0.025 * w
+    pitch -= 0.08 * w
+    yaw += 0.12 * settle * death
+    sx *= 1 + 0.07 * w
+    sy *= 1 - 0.43 * w
+    sz *= 1 + 0.05 * w
+    if (parts.head) {
+      parts.head.rotation.x += -0.12 * w
+      parts.head.rotation.z += 0.18 * settle * death
+    }
+    if (parts.armL) {
+      parts.armL.rotation.x += (-0.22 - parts.armL.rotation.x) * w
+      parts.armL.rotation.z += (-0.42 - parts.armL.rotation.z) * w
+    }
+    if (parts.armR) {
+      parts.armR.rotation.x += (-0.22 - parts.armR.rotation.x) * w
+      parts.armR.rotation.z += (0.42 - parts.armR.rotation.z) * w
+    }
+    if (parts.elbowL) parts.elbowL.rotation.x += (0.58 - parts.elbowL.rotation.x) * w
+    if (parts.elbowR) parts.elbowR.rotation.x += (0.58 - parts.elbowR.rotation.x) * w
+    if (parts.legL) parts.legL.rotation.x += (0.18 - parts.legL.rotation.x) * w
+    if (parts.legR) parts.legR.rotation.x += (0.18 - parts.legR.rotation.x) * w
+    if (parts.kneeL) parts.kneeL.rotation.x += (0.5 - parts.kneeL.rotation.x) * w
+    if (parts.kneeR) parts.kneeR.rotation.x += (0.5 - parts.kneeR.rotation.x) * w
   }
 
   parts.body.position.set(0, y, 0)
