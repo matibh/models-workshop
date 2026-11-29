@@ -39,16 +39,18 @@ function Arm({ side, m }) {
 function Leg({ side, m }) {
   const sign = side === 'L' ? -1 : 1
   return (
-    <group name={`SlimeLeg${side}`} position={[sign * 0.205, 0.15, 0]}>
+    {/* Hip pivot at the top of the short leg; the cube extends down to the floor. */}
+    <group name={`SlimeLeg${side}`} position={[sign * 0.205, 0.3, 0]}>
       {/* Extremely short independent leg: 0.24 × 0.30 × 0.30.
-          The bottom face rests exactly on Y = 0. */}
+          Its lower face rests exactly on Y = 0. */}
       <Block
         name={`SlimeLegBlock${side}`}
+        position={[0, -0.15, 0]}
         scale={[0.24, 0.3, 0.3]}
         material={m.mid}
       />
-      {/* Kept as a named pivot for existing animation and GLB tracks. */}
-      <group name={`SlimeKnee${side}`} position={[0, -0.15, 0]} />
+      {/* Named knee pivot at the lower endpoint for existing animation/GLB tracks. */}
+      <group name={`SlimeKnee${side}`} position={[0, -0.3, 0]} />
     </group>
   )
 }
