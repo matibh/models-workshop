@@ -37,7 +37,8 @@ export const ANIMATED_NODES = [
   'Neck', 'WolfHead', 'Jaw', 'Tail1', 'Tail2', 'Tail3',
   'LegFL', 'ShinFL', 'LegFR', 'ShinFR', 'LegRL', 'ShinRL', 'LegRR', 'ShinRR',
   // Single-transform rigs for the simple enemies.
-  'SlimeBody', 'GhostBody', 'GhostArmL', 'GhostArmR',
+  'SlimeBody', 'SlimeHead', 'SlimeArmL', 'SlimeArmR', 'SlimeElbowL', 'SlimeElbowR', 'SlimeLegL', 'SlimeLegR', 'SlimeKneeL', 'SlimeKneeR',
+  'GhostBody', 'GhostArmL', 'GhostArmR',
 ]
 
 // Track path for a node. `.` means the character root itself.
