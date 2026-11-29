@@ -31,6 +31,8 @@ export function getSlimeParts(root) {
     legR: root.getObjectByName('SlimeLegR'),
     kneeL: root.getObjectByName('SlimeKneeL'),
     kneeR: root.getObjectByName('SlimeKneeR'),
+    footL: root.getObjectByName('SlimeFootL'),
+    footR: root.getObjectByName('SlimeFootR'),
   }
 }
 
@@ -76,37 +78,56 @@ export function poseSlime(root, parts, t, osU, weights) {
   const hopStride = Math.sin(phase)
   const hopLanding = Math.pow(Math.max(0, Math.cos(phase)), 10)
 
-  // Heavier, more natural alternating gait: opposite hips and arms, a small
-  // weight shift through the oversized head, and a brief knee lift per step.
-  const leftDrive = Math.sin(walkPhase)
-  const rightDrive = Math.sin(walkPhase + Math.PI)
-  const leftLegSwing = leftDrive * 0.36 * walk + Math.sin(phase) * 0.24 * hop
-  const rightLegSwing = rightDrive * 0.36 * walk - Math.sin(phase) * 0.24 * hop
-  const leftKneeFlex = Math.max(0, Math.cos(walkPhase)) * 0.46 * walk
-  const rightKneeFlex = Math.max(0, Math.cos(walkPhase + Math.PI)) * 0.46 * walk
+  // Walk as a grounded alternating two-step cycle. A foot only rises during
+  // its forward swing; during the opposite half-cycle it stays at floor level.
+  const leftStride = Math.sin(walkPhase)
+  const rightStride = Math.sin(walkPhase + Math.PI)
+  const leftSwing = Math.max(0, leftStride)
+  const rightSwing = Math.max(0, rightStride)
+  const leftLift = Math.pow(leftSwing, 1.35) * 0.105 * walk
+  const rightLift = Math.pow(rightSwing, 1.35) * 0.105 * walk
+  const leftLegSwing = -leftStride * 0.17 * walk + Math.sin(phase) * 0.18 * hop
+  const rightLegSwing = -rightStride * 0.17 * walk - Math.sin(phase) * 0.18 * hop
+  const leftKneeFlex = Math.max(0, -leftStride) * 0.14 * walk
+  const rightKneeFlex = Math.max(0, -rightStride) * 0.14 * walk
 
-  const walkBounce = Math.abs(Math.sin(walkPhase))
-  y += (0.008 + walkBounce * 0.026) * walk
-  bodyScale += (0.004 + hopLanding * 0.014) * hop
-  bodyScale += (walkBounce * 0.008 - 0.003) * walk
-  pitch += -Math.cos(walkPhase) * 0.035 * walk
-  roll += Math.sin(walkPhase) * 0.028 * walk
+  // Keep the torso almost level: the feet are too long for large body pitches.
+  y += Math.max(0, hopStride) * 0.25 * hop
+  bodyScale += hopLanding * 0.014 * hop
   yaw += Math.sin(walkPhase * 0.5) * 0.012 * walk
 
-  y += Math.max(0, hopStride) * 0.25 * hop
-
   const idleArm = Math.sin(t * 1.7) * 0.025 * idle
-  const leftArmSwing = -leftDrive * 0.2 * walk - Math.sin(phase) * 0.2 * hop + idleArm
-  const rightArmSwing = -rightDrive * 0.2 * walk + Math.sin(phase) * 0.2 * hop - idleArm
+  const leftArmSwing = -leftStride * 0.2 * walk - Math.sin(phase) * 0.18 * hop + idleArm
+  const rightArmSwing = -rightStride * 0.2 * walk + Math.sin(phase) * 0.18 * hop - idleArm
 
   if (parts.armL) parts.armL.rotation.set(-0.025 + leftArmSwing, 0, -0.035)
   if (parts.armR) parts.armR.rotation.set(-0.025 + rightArmSwing, 0, 0.035)
   if (parts.elbowL) parts.elbowL.rotation.x = -0.04 + Math.max(0, leftArmSwing) * 0.12
   if (parts.elbowR) parts.elbowR.rotation.x = -0.04 + Math.max(0, rightArmSwing) * 0.12
-  if (parts.legL) parts.legL.rotation.x = leftLegSwing
-  if (parts.legR) parts.legR.rotation.x = rightLegSwing
-  if (parts.kneeL) parts.kneeL.rotation.x = leftKneeFlex + Math.max(0, -leftLegSwing) * 0.12
-  if (parts.kneeR) parts.kneeR.rotation.x = rightKneeFlex + Math.max(0, -rightLegSwing) * 0.12
+
+  if (parts.legL) {
+    parts.legL.position.y = 0.34 + leftLift
+    parts.legL.position.z = leftStride * 0.035 * walk
+    parts.legL.rotation.x = leftLegSwing
+  }
+  if (parts.legR) {
+    parts.legR.position.y = 0.34 + rightLift
+    parts.legR.position.z = rightStride * 0.035 * walk
+    parts.legR.rotation.x = rightLegSwing
+  }
+  if (parts.kneeL) parts.kneeL.rotation.x = leftKneeFlex
+  if (parts.kneeR) parts.kneeR.rotation.x = rightKneeFlex
+
+  // Counter-rotate each foot against hip, knee and torso pitch. Its blocky
+  // sole remains horizontal even though the tiny leg swings below the body.
+  const leftToeUp = -0.1 * leftSwing * walk
+  const rightToeUp = -0.1 * rightSwing * walk
+  if (parts.footL) {
+    parts.footL.rotation.x = -pitch - leftLegSwing - leftKneeFlex + leftToeUp
+  }
+  if (parts.footR) {
+    parts.footR.rotation.x = -pitch - rightLegSwing - rightKneeFlex + rightToeUp
+  }
 
   if (attack > 0.001) {
     const u = Math.min(SLIME_ATTACK_DURATION, Math.max(0, osU))

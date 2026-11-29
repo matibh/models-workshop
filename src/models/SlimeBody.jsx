@@ -39,7 +39,7 @@ function Leg({ side, m }) {
   const sign = side === 'L' ? -1 : 1
   const toes = [-0.225, 0, 0.225]
   return (
-    // Very short shin and a knee pivot that carries the whole monster foot.
+    // The upper leg is a short shin. The ankle/foot pivot carries the full foot.
     <group name={'SlimeLeg' + side} position={[sign * 0.3, 0.34, 0]}>
       <Block
         name={'SlimeLegBlock' + side}
@@ -48,23 +48,25 @@ function Leg({ side, m }) {
         material={m.mid}
       />
       <group name={'SlimeKnee' + side} position={[0, -0.12, 0]}>
-        {/* Main foot: 0.65 × 0.28 × 0.85; the long axis points +Z. */}
-        <Block
-          name={'SlimeFootBlock' + side}
-          position={[sign * 0.1, -0.11, 0.22]}
-          scale={[0.65, 0.28, 0.85]}
-          material={m.skin}
-        />
-        {/* Exactly three chunky, separated voxel toes per foot. */}
-        {toes.map((x, index) => (
+        {/* Ankle compensation keeps the long foot sole parallel to the floor. */}
+        <group name={'SlimeFoot' + side} position={[0, -0.08, 0]}>
           <Block
-            key={index}
-            name={'SlimeToe' + side + (index + 1)}
-            position={[sign * 0.1 + x, -0.11, 0.79]}
-            scale={[0.2, 0.22, 0.32]}
-            material={index === 1 ? m.light : m.skin}
+            name={'SlimeFootBlock' + side}
+            position={[sign * 0.1, 0, 0.22]}
+            scale={[0.65, 0.28, 0.85]}
+            material={m.skin}
           />
-        ))}
+          {/* Exactly three chunky square toes, separated and facing +Z. */}
+          {toes.map((x, index) => (
+            <Block
+              key={index}
+              name={'SlimeToe' + side + (index + 1)}
+              position={[sign * 0.1 + x, -0.03, 0.79]}
+              scale={[0.2, 0.22, 0.32]}
+              material={index === 1 ? m.light : m.skin}
+            />
+          ))}
+        </group>
       </group>
     </group>
   )

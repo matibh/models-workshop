@@ -38,6 +38,7 @@ export const ANIMATED_NODES = [
   'LegFL', 'ShinFL', 'LegFR', 'ShinFR', 'LegRL', 'ShinRL', 'LegRR', 'ShinRR',
   // Single-transform rigs for the simple enemies.
   'SlimeBody', 'SlimeHead', 'SlimeArmL', 'SlimeArmR', 'SlimeElbowL', 'SlimeElbowR', 'SlimeLegL', 'SlimeLegR', 'SlimeKneeL', 'SlimeKneeR',
+  'SlimeFootL', 'SlimeFootR',
   'GhostBody', 'GhostArmL', 'GhostArmR',
 ]
 
