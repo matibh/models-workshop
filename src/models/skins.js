@@ -839,13 +839,13 @@ export const SLIME_SKIN = {
   id: 'slime',
   name: 'Slime',
   palette: {
-    body: '#64d64b',
-    bodyLight: '#b6ff8c',
-    puddle: '#3cae37',
-    eye: '#183021',
-    mouth: '#183021',
-    tongue: '#f17c9a',
-    cheek: '#ff9aab',
+    body: '#416b32',
+    bodyLight: '#78964a',
+    puddle: '#263d20',
+    eye: '#f4c542',
+    mouth: '#080d09',
+    tongue: '#a83245',
+    cheek: '#63343a',
   },
 }
 
@@ -853,10 +853,10 @@ export const GHOST_SKIN = {
   id: 'ghost',
   name: 'Ghost',
   palette: {
-    body: '#dffbf6',
-    glow: '#78d9cb',
-    eye: '#a9fff0',
-    eyeSocket: '#29444e',
+    body: '#8ab9c4',
+    glow: '#48c9df',
+    eye: '#65f4ff',
+    eyeSocket: '#101923',
   },
 }
 
