@@ -22,7 +22,7 @@ import {
   WOLF_HOWL_DURATION,
 } from '../anim/wolfPose.js'
 import {
-  SLIME_HOP_SPEED, SLIME_ATTACK_DURATION, SLIME_HIT_DURATION, SLIME_DEATH_DURATION,
+  SLIME_HOP_SPEED, SLIME_WALK_SPEED, SLIME_ATTACK_DURATION, SLIME_HIT_DURATION, SLIME_DEATH_DURATION,
   GHOST_FLOAT_SPEED, GHOST_GLIDE_SPEED, GHOST_SCARE_DURATION,
 } from '../anim/specialPose.js'
 
@@ -73,6 +73,7 @@ export const CLIPS = {
   wolfBite: { loop: false, duration: WOLF_BITE_DURATION },
   wolfHowl: { loop: false, duration: WOLF_HOWL_DURATION },
   slimeIdle: { loop: true, duration: (2 * Math.PI) / 1.65 },
+  slimeWalk: { loop: true, duration: (2 * Math.PI) / SLIME_WALK_SPEED },
   slimeHop: { loop: true, duration: (2 * Math.PI) / SLIME_HOP_SPEED },
   slimeAttack: { loop: false, duration: SLIME_ATTACK_DURATION },
   slimeHit: { loop: false, duration: SLIME_HIT_DURATION },
