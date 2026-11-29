@@ -1,4 +1,4 @@
-// Lightweight procedural rigs for the Slime and Ghost enemies.
+// Procedural rigs for the humanoid Slime and floating Ghost enemies.
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
 const smooth = (v) => {
   const x = clamp01(v)
@@ -16,7 +16,19 @@ export const GHOST_MODES = ['ghostFloat', 'ghostGlide', 'ghostScare']
 
 export function getSlimeParts(root) {
   const body = root.getObjectByName('SlimeBody')
-  return body ? { body } : null
+  if (!body) return null
+  return {
+    body,
+    head: root.getObjectByName('SlimeHead'),
+    armL: root.getObjectByName('SlimeArmL'),
+    armR: root.getObjectByName('SlimeArmR'),
+    elbowL: root.getObjectByName('SlimeElbowL'),
+    elbowR: root.getObjectByName('SlimeElbowR'),
+    legL: root.getObjectByName('SlimeLegL'),
+    legR: root.getObjectByName('SlimeLegR'),
+    kneeL: root.getObjectByName('SlimeKneeL'),
+    kneeR: root.getObjectByName('SlimeKneeR'),
+  }
 }
 
 export function getGhostParts(root) {
@@ -36,44 +48,64 @@ export function poseSlime(root, parts, t, osU, weights) {
   const phase = t * SLIME_HOP_SPEED
 
   let y = 0
-  let z = 0
   let sx = 1
   let sy = 1
   let sz = 1
-  let rx = 0
-  let ry = Math.sin(t * 0.55) * 0.025 * idle
+  let pitch = 0
+  let yaw = Math.sin(t * 0.55) * 0.025 * idle
 
-  y += (0.022 * Math.sin(t * 1.65)) * idle
-  sx += 0.025 * Math.sin(t * 1.65 + 1.2) * idle
-  sy += 0.035 * Math.sin(t * 1.65) * idle
+  // A heavy, slightly lopsided idle. The head and hands never stop moving.
+  y += Math.sin(t * 1.65) * 0.018 * idle
+  sx += Math.sin(t * 1.65 + 1.2) * 0.018 * idle
+  sy += Math.sin(t * 1.65) * 0.018 * idle
+  if (parts.head) {
+    parts.head.rotation.set(Math.sin(t * 0.8) * 0.025 * idle, Math.sin(t * 0.48) * 0.055 * idle, Math.sin(t * 0.7) * 0.035 * idle)
+  }
 
-  // A short anticipation and a quick elastic landing sell the jelly material.
-  const jump = Math.max(0, Math.sin(phase))
+  const stride = Math.sin(phase)
   const landing = Math.pow(Math.max(0, Math.cos(phase)), 10)
-  y += jump * 0.39 * hop
-  sx += (jump * 0.1 + landing * 0.15) * hop
-  sz += (jump * 0.1 + landing * 0.15) * hop
-  sy += (-jump * 0.2 - landing * 0.26) * hop
-  z += Math.sin(phase) * 0.045 * hop
-  ry += Math.sin(phase) * 0.055 * hop
-  rx += -Math.max(0, Math.cos(phase)) * 0.035 * hop
+  y += Math.max(0, stride) * 0.24 * hop
+  sx += (Math.max(0, stride) * 0.035 + landing * 0.12) * hop
+  sz += (Math.max(0, stride) * 0.035 + landing * 0.12) * hop
+  sy += (-Math.max(0, stride) * 0.08 - landing * 0.17) * hop
+  pitch += -Math.max(0, Math.cos(phase)) * 0.07 * hop
+
+  const armSwing = Math.sin(phase) * 0.34 * hop + Math.sin(t * 1.7) * 0.035 * idle
+  const legSwing = Math.sin(phase) * 0.3 * hop
+  if (parts.armL) parts.armL.rotation.set(-0.04 - armSwing, 0, -0.09 + 0.025 * Math.sin(t) * idle)
+  if (parts.armR) parts.armR.rotation.set(-0.04 + armSwing, 0, 0.09 - 0.025 * Math.sin(t) * idle)
+  if (parts.elbowL) parts.elbowL.rotation.x = -0.08 + Math.max(0, armSwing) * 0.2
+  if (parts.elbowR) parts.elbowR.rotation.x = -0.08 + Math.max(0, -armSwing) * 0.2
+  if (parts.legL) parts.legL.rotation.x = legSwing
+  if (parts.legR) parts.legR.rotation.x = -legSwing
+  if (parts.kneeL) parts.kneeL.rotation.x = Math.max(0, -legSwing) * 0.55
+  if (parts.kneeR) parts.kneeR.rotation.x = Math.max(0, legSwing) * 0.55
 
   if (attack > 0.001) {
     const u = Math.min(SLIME_ATTACK_DURATION, Math.max(0, osU))
     const crouch = smooth(u / 0.16) * (1 - smooth((u - 0.14) / 0.12))
-    const launch = smooth((u - 0.15) / 0.12) * (1 - smooth((u - 0.48) / 0.12))
-    const impact = smooth((u - 0.54) / 0.08) * (1 - smooth((u - 0.7) / 0.12))
-    const rebound = Math.sin(Math.max(0, u - 0.62) * 24) * Math.exp(-Math.max(0, u - 0.62) * 12)
-    y += (-0.1 * crouch + 0.58 * launch - 0.055 * impact + 0.05 * rebound) * attack
-    z += 0.46 * launch * attack
-    sx += (0.2 * launch + 0.2 * impact) * attack
-    sz += (0.2 * launch + 0.2 * impact) * attack
-    sy += (-0.28 * crouch + 0.22 * launch - 0.34 * impact + 0.06 * rebound) * attack
-    rx += (-0.16 * launch + 0.08 * impact) * attack
+    const lunge = smooth((u - 0.15) / 0.12) * (1 - smooth((u - 0.49) / 0.13))
+    const impact = smooth((u - 0.53) / 0.08) * (1 - smooth((u - 0.72) / 0.1))
+    const recoil = Math.sin(Math.max(0, u - 0.65) * 24) * Math.exp(-Math.max(0, u - 0.65) * 11)
+
+    y += (-0.08 * crouch + 0.16 * lunge - 0.035 * impact + 0.025 * recoil) * attack
+    pitch += (-0.12 * crouch - 0.34 * lunge + 0.1 * impact) * attack
+    sx += (0.06 * lunge + 0.12 * impact) * attack
+    sy += (-0.09 * crouch + 0.06 * lunge - 0.16 * impact + 0.035 * recoil) * attack
+    sz += (0.06 * lunge + 0.12 * impact) * attack
+
+    if (parts.armL) parts.armL.rotation.x = (-0.04 - 0.34 * crouch - 1.05 * lunge + 0.55 * impact) * attack + parts.armL.rotation.x * (1 - attack)
+    if (parts.armR) parts.armR.rotation.x = (-0.04 - 0.34 * crouch - 1.05 * lunge + 0.55 * impact) * attack + parts.armR.rotation.x * (1 - attack)
+    if (parts.elbowL) parts.elbowL.rotation.x = (-0.08 - 0.4 * lunge + 0.35 * impact) * attack + parts.elbowL.rotation.x * (1 - attack)
+    if (parts.elbowR) parts.elbowR.rotation.x = (-0.08 - 0.4 * lunge + 0.35 * impact) * attack + parts.elbowR.rotation.x * (1 - attack)
+    if (parts.legL) parts.legL.rotation.x = (0.12 * crouch - 0.12 * lunge) * attack + parts.legL.rotation.x * (1 - attack)
+    if (parts.legR) parts.legR.rotation.x = (0.12 * crouch - 0.12 * lunge) * attack + parts.legR.rotation.x * (1 - attack)
+    if (parts.kneeL) parts.kneeL.rotation.x = (0.32 * crouch + 0.08 * lunge) * attack + parts.kneeL.rotation.x * (1 - attack)
+    if (parts.kneeR) parts.kneeR.rotation.x = (0.32 * crouch + 0.08 * lunge) * attack + parts.kneeR.rotation.x * (1 - attack)
   }
 
-  parts.body.position.set(0, y, z)
-  parts.body.rotation.set(rx, ry, 0)
+  parts.body.position.set(0, y, 0)
+  parts.body.rotation.set(pitch, yaw, 0)
   parts.body.scale.set(sx, sy, sz)
 }
 
