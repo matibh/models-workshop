@@ -36,11 +36,11 @@ function createFacetedForm(rings, segments, colorHex, seed = 0) {
       const n = (i + 1) % segments
       const a = vertices[r][i], b = vertices[r][n], c = vertices[r + 1][i], d = vertices[r + 1][n]
       if ((r + i + seed) % 2) {
-        pushTriangle(positions, colors, a, b, c, base, face++)
-        pushTriangle(positions, colors, b, d, c, base, face++)
+        pushTriangle(positions, colors, a, c, b, base, face++)
+        pushTriangle(positions, colors, b, c, d, base, face++)
       } else {
-        pushTriangle(positions, colors, a, b, d, base, face++)
-        pushTriangle(positions, colors, a, d, c, base, face++)
+        pushTriangle(positions, colors, a, d, b, base, face++)
+        pushTriangle(positions, colors, a, c, d, base, face++)
       }
     }
   }
@@ -49,8 +49,8 @@ function createFacetedForm(rings, segments, colorHex, seed = 0) {
   const top = [0, last[0], last[3]]
   for (let i = 0; i < segments; i++) {
     const n = (i + 1) % segments
-    pushTriangle(positions, colors, bottom, vertices[0][n], vertices[0][i], base, face++)
-    pushTriangle(positions, colors, top, vertices[vertices.length - 1][i], vertices[vertices.length - 1][n], base, face++)
+    pushTriangle(positions, colors, bottom, vertices[0][i], vertices[0][n], base, face++)
+    pushTriangle(positions, colors, top, vertices[vertices.length - 1][n], vertices[vertices.length - 1][i], base, face++)
   }
   return finishGeometry(positions, colors)
 }
@@ -246,7 +246,7 @@ export default function SlimeZombieBody({ skin }) {
           <LimbSegment name="SlimeBrowL" start={[-0.59, 0.34, 0.43]} end={[-0.11, 0.43, 0.46]} radiusStart={0.09} radiusEnd={0.07} material={m.skinSolid} />
           <LimbSegment name="SlimeBrowR" start={[0.10, 0.40, 0.46]} end={[0.57, 0.24, 0.40]} radiusStart={0.075} radiusEnd={0.085} material={m.skinSolid} />
 
-          <mesh geometry={g.small} position={[0.025, -0.36, 0.465]} scale={[0.405, 0.475, 0.17]} material={m.mouth} castShadow />
+          <mesh geometry={g.small} position={[0.025, -0.36, 0.405]} scale={[0.405, 0.475, 0.17]} material={m.mouth} castShadow />
           <mesh position={[0.025, -0.36, 0.565]} rotation={[0, 0, 0.02]} scale={[0.92, 1.16, 0.78]} material={m.lip} castShadow receiveShadow>
             <torusGeometry args={[0.43, 0.062, 5, 12]} />
           </mesh>
