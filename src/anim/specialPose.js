@@ -37,6 +37,13 @@ export function getSlimeParts(root) {
     kneeR: root.getObjectByName('SlimeKneeR'),
     footL: root.getObjectByName('SlimeFootL'),
     footR: root.getObjectByName('SlimeFootR'),
+    jaw: root.getObjectByName('SlimeJaw'),
+    tongue: root.getObjectByName('SlimeTongue'),
+    handL: root.getObjectByName('SlimeHandL'),
+    handR: root.getObjectByName('SlimeHandR'),
+    drips: ['SlimeDripArmL', 'SlimeDripArmR', 'SlimeDripTongue', 'SlimeDripTorsoL', 'SlimeDripTorsoR', 'SlimeDripWaist']
+      .map((name) => root.getObjectByName(name))
+      .filter(Boolean),
     deathChunks: [1, 2, 3, 4].map((i) => {
       const obj = root.getObjectByName('SlimeDeathChunk' + i)
       return obj ? {
@@ -121,6 +128,17 @@ export function poseSlime(root, parts, t, osU, weights) {
   if (parts.armR) parts.armR.rotation.set(-0.025 + rightArmSwing, 0, 0.035)
   if (parts.elbowL) parts.elbowL.rotation.x = -0.04 + Math.max(0, leftArmSwing) * 0.12
   if (parts.elbowR) parts.elbowR.rotation.x = -0.04 + Math.max(0, rightArmSwing) * 0.12
+  if (parts.jaw) parts.jaw.rotation.set(0, 0, 0)
+  if (parts.tongue) {
+    parts.tongue.rotation.set(Math.sin(t * 1.4) * 0.018 * idle, 0, Math.sin(t * 1.15) * 0.025 * idle)
+    parts.tongue.scale.set(1, 1, 1)
+  }
+  if (parts.handL) parts.handL.rotation.z = Math.sin(t * 1.8) * 0.018 * idle
+  if (parts.handR) parts.handR.rotation.z = -Math.sin(t * 1.65) * 0.02 * idle
+  for (const [i, drip] of (parts.drips ?? []).entries()) {
+    drip.rotation.z = Math.sin(t * 2.1 + i * 1.2) * 0.035 * idle
+    drip.rotation.x = Math.cos(t * 1.7 + i) * 0.025 * idle
+  }
 
   if (parts.legL) {
     parts.legL.position.y = (parts.legRestL?.y ?? 0.34) + leftLift
@@ -160,6 +178,15 @@ export function poseSlime(root, parts, t, osU, weights) {
 
     if (parts.armL) parts.armL.rotation.x += (-0.22 * crouch + 0.62 * lunge + 0.18 * impact) * attack
     if (parts.armR) parts.armR.rotation.x += (-0.22 * crouch + 0.62 * lunge + 0.18 * impact) * attack
+    if (parts.armL) parts.armL.rotation.y += 0.26 * lunge * attack
+    if (parts.armR) parts.armR.rotation.y -= 0.26 * lunge * attack
+    if (parts.elbowL) parts.elbowL.rotation.x -= 0.12 * lunge * attack
+    if (parts.elbowR) parts.elbowR.rotation.x -= 0.12 * lunge * attack
+    if (parts.jaw) parts.jaw.rotation.x = -0.22 * lunge * attack
+    if (parts.tongue) {
+      parts.tongue.rotation.z += 0.10 * lunge * attack
+      parts.tongue.scale.set(1 + 0.06 * lunge * attack, 1 + 0.12 * lunge * attack, 1 + 0.08 * lunge * attack)
+    }
     if (parts.legL) parts.legL.rotation.x += (0.1 * crouch - 0.12 * lunge) * attack
     if (parts.legR) parts.legR.rotation.x += (0.1 * crouch - 0.12 * lunge) * attack
   }
@@ -178,6 +205,7 @@ export function poseSlime(root, parts, t, osU, weights) {
     }
     if (parts.armL) parts.armL.rotation.x -= 0.3 * w
     if (parts.armR) parts.armR.rotation.x -= 0.32 * w
+    if (parts.tongue) parts.tongue.rotation.z += 0.08 * w
   }
 
   // Death is a rigid voxel fall followed by a uniform shrink-away. The head
@@ -191,6 +219,8 @@ export function poseSlime(root, parts, t, osU, weights) {
     bodyScale *= 1 - 0.98 * disappear * death
     if (parts.armL) parts.armL.rotation.z -= 0.18 * fall * death
     if (parts.armR) parts.armR.rotation.z += 0.18 * fall * death
+    if (parts.jaw) parts.jaw.rotation.x = -0.16 * fall * death
+    if (parts.tongue) parts.tongue.rotation.z = 0.18 * fall * death
 
     // Break into separate voxel chunks after the collapse, then scatter and fade.
     const burst = smooth((u - 0.22) / 0.28)
