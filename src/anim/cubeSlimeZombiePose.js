@@ -80,8 +80,11 @@ export function poseCubeSlimeZombie(root, parts, t, osU, weights) {
 
   const armPulseL = -walkWaveL * 0.15 * walk - runWaveL * 0.30 * run + Math.sin(t * 1.7) * 0.025 * idle
   const armPulseR = -walkWaveR * 0.15 * walk - runWaveR * 0.30 * run - Math.sin(t * 1.7) * 0.025 * idle
-  if (parts.armL) parts.armL.rotation.set(0.08 + armPulseL - 0.12 * run, 0.30 + 0.12 * walk + 0.25 * run, 0.035)
-  if (parts.armR) parts.armR.rotation.set(0.08 + armPulseR - 0.12 * run, -0.30 - 0.12 * walk - 0.25 * run, -0.035)
+  // Both shoulder rigs are mirrored: +/- PI/2 turns their outward local
+  // X axes directly toward the character's front (+Z), not merely diagonally.
+  const forwardFacing = 1.48 + 0.05 * walk + 0.06 * run
+  if (parts.armL) parts.armL.rotation.set(0.02 + armPulseL - 0.08 * run, forwardFacing, 0.035)
+  if (parts.armR) parts.armR.rotation.set(0.02 + armPulseR - 0.08 * run, -forwardFacing, -0.035)
   if (parts.elbowL) parts.elbowL.rotation.set(-0.12 - 0.30 * locomotion, 0, 0.06)
   if (parts.elbowR) parts.elbowR.rotation.set(-0.12 - 0.30 * locomotion, 0, -0.06)
   if (parts.handL) parts.handL.rotation.set(0.02 + 0.05 * locomotion, 0, strideL * 0.035)
