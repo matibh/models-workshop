@@ -38,8 +38,8 @@ function Arm({ side, m }) {
 
 function Leg({ side, m }) {
   const sign = side === 'L' ? -1 : 1
+  // Hip pivot at the top of the short leg; the cube extends down to the floor.
   return (
-    {/* Hip pivot at the top of the short leg; the cube extends down to the floor. */}
     <group name={`SlimeLeg${side}`} position={[sign * 0.205, 0.3, 0]}>
       {/* Extremely short independent leg: 0.24 × 0.30 × 0.30.
           Its lower face rests exactly on Y = 0. */}
