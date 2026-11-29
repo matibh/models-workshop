@@ -54,44 +54,50 @@ export function poseSlime(root, parts, t, osU, weights) {
   const phase = t * SLIME_HOP_SPEED
   const walkPhase = t * SLIME_WALK_SPEED
 
+  // One scalar is applied to the complete rig: every cube, especially the
+  // oversized head, keeps its proportions throughout every animation.
   let y = 0
-  let sx = 1
-  let sy = 1
-  let sz = 1
+  let z = 0
+  let bodyScale = 1
   let pitch = 0
   let yaw = Math.sin(t * 0.55) * 0.025 * idle
+  let roll = 0
 
-  // A heavy, slightly lopsided idle. The head and hands never stop moving.
-  sx += Math.sin(t * 1.65 + 1.2) * 0.018 * idle
-  sy += Math.sin(t * 1.65) * 0.018 * idle
+  y += (0.5 + 0.5 * Math.sin(t * 1.65)) * 0.035 * idle
+  bodyScale += Math.sin(t * 1.65) * 0.006 * idle
   if (parts.head) {
-    parts.head.rotation.set(Math.sin(t * 0.8) * 0.025 * idle, Math.sin(t * 0.48) * 0.055 * idle, Math.sin(t * 0.7) * 0.035 * idle)
+    parts.head.rotation.set(
+      Math.sin(t * 0.8) * 0.018 * idle,
+      Math.sin(t * 0.48) * 0.035 * idle,
+      Math.sin(t * 0.7) * 0.022 * idle
+    )
   }
 
   const hopStride = Math.sin(phase)
   const walkStride = Math.sin(walkPhase)
   const hopLanding = Math.pow(Math.max(0, Math.cos(phase)), 10)
   const walkLanding = Math.pow(Math.max(0, Math.cos(walkPhase)), 10)
-  y += Math.max(0, walkStride) * 0.1 * walk + Math.max(0, hopStride) * 0.24 * hop
-  sx += (Math.max(0, walkStride) * 0.025 + walkLanding * 0.075) * walk
-  sx += (Math.max(0, hopStride) * 0.035 + hopLanding * 0.12) * hop
-  sz += (Math.max(0, walkStride) * 0.025 + walkLanding * 0.075) * walk
-  sz += (Math.max(0, hopStride) * 0.035 + hopLanding * 0.12) * hop
-  sy += (-Math.max(0, walkStride) * 0.035 - walkLanding * 0.1) * walk
-  sy += (-Math.max(0, hopStride) * 0.08 - hopLanding * 0.17) * hop
-  pitch += -Math.max(0, Math.cos(walkPhase)) * 0.035 * walk
-  pitch += -Math.max(0, Math.cos(phase)) * 0.07 * hop
 
-  const armSwing = Math.sin(phase) * 0.34 * hop + Math.sin(walkPhase) * 0.24 * walk + Math.sin(t * 1.7) * 0.035 * idle
-  const legSwing = Math.sin(phase) * 0.3 * hop + Math.sin(walkPhase) * 0.22 * walk
-  if (parts.armL) parts.armL.rotation.set(-0.04 - armSwing, 0, -0.09 + 0.025 * Math.sin(t) * idle)
-  if (parts.armR) parts.armR.rotation.set(-0.04 + armSwing, 0, 0.09 - 0.025 * Math.sin(t) * idle)
-  if (parts.elbowL) parts.elbowL.rotation.x = -0.08 + Math.max(0, armSwing) * 0.2
-  if (parts.elbowR) parts.elbowR.rotation.x = -0.08 + Math.max(0, -armSwing) * 0.2
+  y += Math.max(0, walkStride) * 0.045 * walk
+  bodyScale += walkLanding * 0.012 * walk
+  pitch += -Math.max(0, Math.cos(walkPhase)) * 0.025 * walk
+  y += Math.max(0, hopStride) * 0.25 * hop
+  bodyScale += hopLanding * 0.018 * hop
+
+  const armSwing =
+    Math.sin(walkPhase) * 0.16 * walk +
+    Math.sin(phase) * 0.2 * hop +
+    Math.sin(t * 1.7) * 0.025 * idle
+  const legSwing = Math.sin(walkPhase) * 0.27 * walk + Math.sin(phase) * 0.24 * hop
+
+  if (parts.armL) parts.armL.rotation.set(-0.025 - armSwing, 0, -0.035)
+  if (parts.armR) parts.armR.rotation.set(-0.025 + armSwing, 0, 0.035)
+  if (parts.elbowL) parts.elbowL.rotation.x = -0.04 + Math.max(0, armSwing) * 0.12
+  if (parts.elbowR) parts.elbowR.rotation.x = -0.04 + Math.max(0, -armSwing) * 0.12
   if (parts.legL) parts.legL.rotation.x = legSwing
   if (parts.legR) parts.legR.rotation.x = -legSwing
-  if (parts.kneeL) parts.kneeL.rotation.x = Math.max(0, -legSwing) * 0.55
-  if (parts.kneeR) parts.kneeR.rotation.x = Math.max(0, legSwing) * 0.55
+  if (parts.kneeL) parts.kneeL.rotation.x = Math.max(0, -legSwing) * 0.18
+  if (parts.kneeR) parts.kneeR.rotation.x = Math.max(0, legSwing) * 0.18
 
   if (attack > 0.001) {
     const u = Math.min(SLIME_ATTACK_DURATION, Math.max(0, osU))
@@ -100,83 +106,49 @@ export function poseSlime(root, parts, t, osU, weights) {
     const impact = smooth((u - 0.53) / 0.08) * (1 - smooth((u - 0.72) / 0.1))
     const recoil = Math.sin(Math.max(0, u - 0.65) * 24) * Math.exp(-Math.max(0, u - 0.65) * 11)
 
-    y += (-0.08 * crouch + 0.16 * lunge - 0.035 * impact + 0.025 * recoil) * attack
-    pitch += (-0.12 * crouch - 0.34 * lunge + 0.1 * impact) * attack
-    sx += (0.06 * lunge + 0.12 * impact) * attack
-    sy += (-0.09 * crouch + 0.06 * lunge - 0.16 * impact + 0.035 * recoil) * attack
-    sz += (0.06 * lunge + 0.12 * impact) * attack
+    y += (-0.035 * crouch + 0.13 * lunge - 0.025 * impact + 0.015 * recoil) * attack
+    z += 0.28 * lunge * attack
+    pitch += (0.06 * crouch + 0.2 * lunge - 0.05 * impact) * attack
+    bodyScale *= 1 + (0.012 * lunge - 0.012 * impact) * attack
 
-    if (parts.armL) parts.armL.rotation.x = (-0.04 - 0.34 * crouch - 1.05 * lunge + 0.55 * impact) * attack + parts.armL.rotation.x * (1 - attack)
-    if (parts.armR) parts.armR.rotation.x = (-0.04 - 0.34 * crouch - 1.05 * lunge + 0.55 * impact) * attack + parts.armR.rotation.x * (1 - attack)
-    if (parts.elbowL) parts.elbowL.rotation.x = (-0.08 - 0.4 * lunge + 0.35 * impact) * attack + parts.elbowL.rotation.x * (1 - attack)
-    if (parts.elbowR) parts.elbowR.rotation.x = (-0.08 - 0.4 * lunge + 0.35 * impact) * attack + parts.elbowR.rotation.x * (1 - attack)
-    if (parts.legL) parts.legL.rotation.x = (0.12 * crouch - 0.12 * lunge) * attack + parts.legL.rotation.x * (1 - attack)
-    if (parts.legR) parts.legR.rotation.x = (0.12 * crouch - 0.12 * lunge) * attack + parts.legR.rotation.x * (1 - attack)
-    if (parts.kneeL) parts.kneeL.rotation.x = (0.32 * crouch + 0.08 * lunge) * attack + parts.kneeL.rotation.x * (1 - attack)
-    if (parts.kneeR) parts.kneeR.rotation.x = (0.32 * crouch + 0.08 * lunge) * attack + parts.kneeR.rotation.x * (1 - attack)
+    if (parts.armL) parts.armL.rotation.x += (-0.22 * crouch + 0.62 * lunge + 0.18 * impact) * attack
+    if (parts.armR) parts.armR.rotation.x += (-0.22 * crouch + 0.62 * lunge + 0.18 * impact) * attack
+    if (parts.legL) parts.legL.rotation.x += (0.1 * crouch - 0.12 * lunge) * attack
+    if (parts.legR) parts.legR.rotation.x += (0.1 * crouch - 0.12 * lunge) * attack
   }
 
-  // Hit: a fast recoil through the shoulders and head, then a clean return.
   if (hit > 0.001) {
     const u = Math.min(SLIME_HIT_DURATION, Math.max(0, osU))
     const pulse = smooth(u / 0.045) * (1 - smooth((u - 0.08) / 0.42))
     const w = hit * pulse
     y += 0.025 * w
-    sx -= 0.045 * w
-    sy += 0.045 * w
-    sz -= 0.035 * w
+    bodyScale *= 1 + 0.025 * w
+    yaw += 0.07 * w
+    pitch -= 0.09 * w
     if (parts.head) {
-      parts.head.rotation.x += 0.22 * w
-      parts.head.rotation.z += 0.08 * w
+      parts.head.rotation.x += 0.12 * w
+      parts.head.rotation.z += 0.045 * w
     }
-    if (parts.armL) {
-      parts.armL.rotation.x += (-0.58 - parts.armL.rotation.x) * w
-      parts.armL.rotation.z -= 0.12 * w
-    }
-    if (parts.armR) {
-      parts.armR.rotation.x += (-0.62 - parts.armR.rotation.x) * w
-      parts.armR.rotation.z += 0.12 * w
-    }
-    if (parts.elbowL) parts.elbowL.rotation.x += (0.42 - parts.elbowL.rotation.x) * w
-    if (parts.elbowR) parts.elbowR.rotation.x += (0.42 - parts.elbowR.rotation.x) * w
-    if (parts.legL) parts.legL.rotation.x += (0.12 - parts.legL.rotation.x) * w
-    if (parts.legR) parts.legR.rotation.x += (0.12 - parts.legR.rotation.x) * w
+    if (parts.armL) parts.armL.rotation.x -= 0.3 * w
+    if (parts.armR) parts.armR.rotation.x -= 0.32 * w
   }
 
-  // Death: the mass settles into a readable low, collapsed voxel pose.
-  // The body pivot remains at floor level, so the squash never lifts the feet.
+  // Death is a rigid voxel fall followed by a uniform shrink-away. The head
+  // never gets flattened or reshaped.
   if (death > 0.001) {
     const u = Math.min(SLIME_DEATH_DURATION, Math.max(0, osU))
-    const collapse = smooth(u / 0.72)
-    const settle = smooth((u - 0.24) / 0.72)
-    const w = death * collapse
-    yaw += 0.12 * settle * death
-    sx *= 1 + 0.07 * w
-    sy *= 1 - 0.43 * w
-    sz *= 1 + 0.05 * w
-    if (parts.head) {
-      parts.head.rotation.x += -0.12 * w
-      parts.head.rotation.z += 0.18 * settle * death
-    }
-    if (parts.armL) {
-      parts.armL.rotation.x += (-0.22 - parts.armL.rotation.x) * w
-      parts.armL.rotation.z += (-0.42 - parts.armL.rotation.z) * w
-    }
-    if (parts.armR) {
-      parts.armR.rotation.x += (-0.22 - parts.armR.rotation.x) * w
-      parts.armR.rotation.z += (0.42 - parts.armR.rotation.z) * w
-    }
-    if (parts.elbowL) parts.elbowL.rotation.x += (0.58 - parts.elbowL.rotation.x) * w
-    if (parts.elbowR) parts.elbowR.rotation.x += (0.58 - parts.elbowR.rotation.x) * w
-    if (parts.legL) parts.legL.rotation.x += (0.18 - parts.legL.rotation.x) * w
-    if (parts.legR) parts.legR.rotation.x += (0.18 - parts.legR.rotation.x) * w
-    if (parts.kneeL) parts.kneeL.rotation.x += (0.5 - parts.kneeL.rotation.x) * w
-    if (parts.kneeR) parts.kneeR.rotation.x += (0.5 - parts.kneeR.rotation.x) * w
+    const fall = smooth(u / 0.58)
+    const disappear = smooth((u - 0.62) / 0.55)
+    y -= (0.1 * fall + 0.28 * disappear) * death
+    roll += 1.12 * fall * death
+    bodyScale *= 1 - 0.98 * disappear * death
+    if (parts.armL) parts.armL.rotation.z -= 0.18 * fall * death
+    if (parts.armR) parts.armR.rotation.z += 0.18 * fall * death
   }
 
-  parts.body.position.set(0, y, 0)
-  parts.body.rotation.set(pitch, yaw, 0)
-  parts.body.scale.set(sx, sy, sz)
+  parts.body.position.set(0, y, z)
+  parts.body.rotation.set(pitch, yaw, roll)
+  parts.body.scale.setScalar(Math.max(0.02, bodyScale))
 }
 
 export function poseGhost(root, parts, t, osU, weights) {
