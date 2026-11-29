@@ -38,14 +38,23 @@ function Arm({ side, m }) {
 function Leg({ side, m }) {
   const sign = side === 'L' ? -1 : 1
   return (
-    <group name={'SlimeLeg' + side} position={[sign * 0.24, 0.2, 0]}>
+    // Tiny visible shin, ending directly in an oversized creature-foot block.
+    <group name={'SlimeLeg' + side} position={[sign * 0.3, 0.34, 0]}>
       <Block
         name={'SlimeLegBlock' + side}
-        position={[0, -0.1, 0]}
-        scale={[0.25, 0.2, 0.28]}
+        position={[0, -0.06, 0]}
+        scale={[0.25, 0.12, 0.28]}
         material={m.mid}
       />
-      <group name={'SlimeKnee' + side} position={[0, -0.2, 0]} />
+      {/* Huge 0.52 × 0.22 × 0.55 foot: intentionally wider and deeper
+          than the leg. Same creature material, no shoe/sole/toes. */}
+      <Block
+        name={'SlimeFootBlock' + side}
+        position={[0, -0.23, 0.22]}
+        scale={[0.52, 0.22, 0.55]}
+        material={m.skin}
+      />
+      <group name={'SlimeKnee' + side} position={[0, -0.12, 0]} />
     </group>
   )
 }
