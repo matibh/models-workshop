@@ -39,6 +39,7 @@ export const ANIMATED_NODES = [
   // Single-transform rigs for the simple enemies.
   'SlimeBody', 'SlimeHead', 'SlimeArmL', 'SlimeArmR', 'SlimeElbowL', 'SlimeElbowR', 'SlimeLegL', 'SlimeLegR', 'SlimeKneeL', 'SlimeKneeR',
   'SlimeFootL', 'SlimeFootR',
+  'SlimeDeathChunk1', 'SlimeDeathChunk2', 'SlimeDeathChunk3', 'SlimeDeathChunk4',
   'GhostBody', 'GhostArmL', 'GhostArmR',
 ]
 

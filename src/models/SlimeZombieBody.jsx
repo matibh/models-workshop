@@ -33,6 +33,11 @@ function Arm({ side, m }) {
         <Block position={[0, -0.53, 0.07]} scale={[0.36, 0.25, 0.38]} material={m.slimeDark} />
         <Block position={[sign * 0.11, -0.53, 0.09]} scale={[0.08, 0.12, 0.12]} material={m.slimeLight} />
       </group>
+      {/* Dormant voxel fragments live outside the body pivot so death can scatter them. */}
+      <Block name="SlimeDeathChunk1" position={[-0.38, 1.92, 0.42]} scale={[0.001, 0.001, 0.001]} material={m.slimeLight} />
+      <Block name="SlimeDeathChunk2" position={[0.34, 1.84, 0.38]} scale={[0.001, 0.001, 0.001]} material={m.slimeDark} />
+      <Block name="SlimeDeathChunk3" position={[-0.2, 1.08, 0.42]} scale={[0.001, 0.001, 0.001]} material={m.slime} />
+      <Block name="SlimeDeathChunk4" position={[0.28, 0.92, -0.18]} scale={[0.001, 0.001, 0.001]} material={m.rottenLight} />
     </group>
   )
 }

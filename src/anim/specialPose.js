@@ -37,6 +37,19 @@ export function getSlimeParts(root) {
     kneeR: root.getObjectByName('SlimeKneeR'),
     footL: root.getObjectByName('SlimeFootL'),
     footR: root.getObjectByName('SlimeFootR'),
+    deathChunks: [1, 2, 3, 4].map((i) => {
+      const obj = root.getObjectByName('SlimeDeathChunk' + i)
+      return obj ? {
+        obj,
+        origin: obj.position.clone(),
+        direction: [
+          [-0.9, 0.7, 0.8],
+          [0.8, 0.9, 0.7],
+          [-0.65, 0.45, 0.9],
+          [0.75, 0.35, -0.8],
+        ][i - 1],
+      } : null
+    }).filter(Boolean),
   }
 }
 
@@ -178,6 +191,24 @@ export function poseSlime(root, parts, t, osU, weights) {
     bodyScale *= 1 - 0.98 * disappear * death
     if (parts.armL) parts.armL.rotation.z -= 0.18 * fall * death
     if (parts.armR) parts.armR.rotation.z += 0.18 * fall * death
+
+    // Break into separate voxel chunks after the collapse, then scatter and fade.
+    const burst = smooth((u - 0.22) / 0.28)
+    const fade = 1 - smooth((u - 0.88) / 0.34)
+    for (const chunk of parts.deathChunks ?? []) {
+      const [dx, dy, dz] = chunk.direction
+      chunk.obj.position.set(
+        chunk.origin.x + dx * 0.52 * burst,
+        chunk.origin.y + dy * 0.52 * burst,
+        chunk.origin.z + dz * 0.52 * burst
+      )
+      chunk.obj.scale.setScalar(Math.max(0.001, 0.19 * burst * fade))
+    }
+  } else {
+    for (const chunk of parts.deathChunks ?? []) {
+      chunk.obj.position.copy(chunk.origin)
+      chunk.obj.scale.setScalar(0.001)
+    }
   }
 
   parts.body.position.set(0, y, z)
