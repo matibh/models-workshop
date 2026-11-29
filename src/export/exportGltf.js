@@ -29,7 +29,7 @@ function snapshot(g) {
 
 // Make a fresh weight object for a single mode.
 function pureWeights(mode) {
-  const w = { idle: 0, walk: 0, walkRelax: 0, walkGolem: 0, march: 0, sprint: 0, sprintArmed: 0, attack: 0, thrust: 0, slash: 0, golpeGolem: 0, disparo: 0, disparoM4: 0, disparoRailgun: 0, wolfIdle: 0, wolfWalk: 0, wolfRun: 0, wolfBite: 0, wolfHowl: 0, slimeIdle: 0, slimeHop: 0, slimeAttack: 0, slimeHit: 0, slimeDeath: 0, ghostFloat: 0, ghostGlide: 0, ghostScare: 0 }
+  const w = { idle: 0, walk: 0, walkRelax: 0, walkGolem: 0, march: 0, sprint: 0, sprintArmed: 0, attack: 0, thrust: 0, slash: 0, golpeGolem: 0, disparo: 0, disparoM4: 0, disparoRailgun: 0, wolfIdle: 0, wolfWalk: 0, wolfRun: 0, wolfBite: 0, wolfHowl: 0, slimeIdle: 0, slimeWalk: 0, slimeHop: 0, slimeAttack: 0, slimeHit: 0, slimeDeath: 0, ghostFloat: 0, ghostGlide: 0, ghostScare: 0 }
   if (w[mode] !== undefined) w[mode] = 1
   return w
 }
