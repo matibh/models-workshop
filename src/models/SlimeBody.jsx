@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import {
   CapsuleGeometry,
+  MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   SphereGeometry,
