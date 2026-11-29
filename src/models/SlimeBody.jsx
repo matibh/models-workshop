@@ -204,8 +204,8 @@ export default function SlimeBody({ skin }) {
           <Goo seed={58} position={[0.235, 0.08, 0.49]} scale={[0.19, 0.16, 0.1]} material={m.socket} />
           <Goo seed={59} position={[-0.25, 0.25, 0.48]} scale={[0.27, 0.09, 0.12]} rotation={[0, 0, 0.13]} material={m.mid} />
           <Goo seed={60} position={[0.24, 0.22, 0.48]} scale={[0.25, 0.085, 0.11]} rotation={[0, 0, -0.17]} material={m.skin} />
-          <Eye position={[-0.235, 0.105, 0.565]} scale={[0.115, 0.13, 0.09]} material={m.eye} />
-          <Eye position={[0.235, 0.08, 0.565]} scale={[0.105, 0.12, 0.085]} material={m.eye} />
+          <Orb position={[-0.235, 0.105, 0.565]} scale={[0.115, 0.13, 0.09]} material={m.eye} />
+          <Orb position={[0.235, 0.08, 0.565]} scale={[0.105, 0.12, 0.085]} material={m.eye} />
           <Orb position={[-0.235, 0.1, 0.645]} scale={[0.035, 0.105, 0.025]} material={m.pupil} />
           <Orb position={[0.235, 0.075, 0.642]} scale={[0.032, 0.095, 0.025]} material={m.pupil} />
           <Orb position={[-0.27, 0.15, 0.65]} scale={[0.025, 0.025, 0.014]} material={m.glint} />
