@@ -59,7 +59,6 @@ export function poseSlime(root, parts, t, osU, weights) {
   let yaw = Math.sin(t * 0.55) * 0.025 * idle
 
   // A heavy, slightly lopsided idle. The head and hands never stop moving.
-  y += Math.sin(t * 1.65) * 0.018 * idle
   sx += Math.sin(t * 1.65 + 1.2) * 0.018 * idle
   sy += Math.sin(t * 1.65) * 0.018 * idle
   if (parts.head) {
@@ -114,7 +113,6 @@ export function poseSlime(root, parts, t, osU, weights) {
     const pulse = smooth(u / 0.045) * (1 - smooth((u - 0.08) / 0.42))
     const w = hit * pulse
     y += 0.025 * w
-    pitch += 0.2 * w
     sx -= 0.045 * w
     sy += 0.045 * w
     sz -= 0.035 * w
@@ -143,8 +141,6 @@ export function poseSlime(root, parts, t, osU, weights) {
     const collapse = smooth(u / 0.72)
     const settle = smooth((u - 0.24) / 0.72)
     const w = death * collapse
-    y -= 0.025 * w
-    pitch -= 0.08 * w
     yaw += 0.12 * settle * death
     sx *= 1 + 0.07 * w
     sy *= 1 - 0.43 * w
