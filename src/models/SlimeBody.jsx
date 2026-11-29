@@ -39,7 +39,7 @@ function Leg({ side, m }) {
   const sign = side === 'L' ? -1 : 1
   const toes = [-0.225, 0, 0.225]
   return (
-    // Tiny shin joins the rear of an oversized, forward-pointing voxel foot.
+    // Very short shin and a knee pivot that carries the whole monster foot.
     <group name={'SlimeLeg' + side} position={[sign * 0.3, 0.34, 0]}>
       <Block
         name={'SlimeLegBlock' + side}
@@ -47,43 +47,47 @@ function Leg({ side, m }) {
         scale={[0.25, 0.12, 0.28]}
         material={m.mid}
       />
-      {/* Main foot block: 0.65 wide × 0.28 high × 0.85 deep. */}
-      <Block
-        name={'SlimeFootBlock' + side}
-        position={[sign * 0.1, -0.23, 0.22]}
-        scale={[0.65, 0.28, 0.85]}
-        material={m.skin}
-      />
-      {/* Exactly THREE chunky square toes on each foot. All project forward
-          along +Z, with visible gaps and individual block silhouettes. */}
-      {toes.map((x, index) => (
+      <group name={'SlimeKnee' + side} position={[0, -0.12, 0]}>
+        {/* Main foot: 0.65 × 0.28 × 0.85; the long axis points +Z. */}
         <Block
-          key={index}
-          name={'SlimeToe' + side + (index + 1)}
-          position={[sign * 0.1 + x, -0.23, 0.79]}
-          scale={[0.2, 0.22, 0.32]}
-          material={index === 1 ? m.light : m.skin}
+          name={'SlimeFootBlock' + side}
+          position={[sign * 0.1, -0.11, 0.22]}
+          scale={[0.65, 0.28, 0.85]}
+          material={m.skin}
         />
-      ))}
-      <group name={'SlimeKnee' + side} position={[0, -0.12, 0]} />
+        {/* Exactly three chunky, separated voxel toes per foot. */}
+        {toes.map((x, index) => (
+          <Block
+            key={index}
+            name={'SlimeToe' + side + (index + 1)}
+            position={[sign * 0.1 + x, -0.11, 0.79]}
+            scale={[0.2, 0.22, 0.32]}
+            material={index === 1 ? m.light : m.skin}
+          />
+        ))}
+      </group>
     </group>
   )
 }
 
 function Eye({ side, m }) {
-  const sign = side === 'L' ? -1 : 1
-  const inward = side === 'L' ? 0.035 : -0.035
-  const rotation = side === 'L' ? -0.075 : 0.09
+  const centered = side === 'C'
+  const sign = side === 'L' ? -1 : side === 'R' ? 1 : 0
+  const inward = side === 'L' ? 0.035 : side === 'R' ? -0.035 : 0
+  const rotation = side === 'L' ? -0.075 : side === 'R' ? 0.09 : 0
+  const x = centered ? 0 : sign * 0.32
+  const y = centered ? 1.14 : 0.91
   return (
     <group
-      position={[sign * 0.32, 0.91, 0.6]}
+      name={'SlimeEye' + side}
+      position={[x, y, 0.6]}
       rotation={[0, 0, rotation]}
     >
-      {/* Dark socket, small yellow-green eye and a compact dark pupil. */}
+      {/* Dark square socket, slime-yellow iris and compact dark pupil. */}
       <Block position={[0, 0, 0.022]} scale={[0.285, 0.205, 0.045]} material={m.darkGreen} />
       <Block position={[0, -0.005, 0.05]} scale={[0.225, 0.145, 0.025]} material={m.yellow} />
       <Block position={[inward, -0.012, 0.071]} scale={[0.072, 0.105, 0.02]} material={m.eye} />
-      {/* Heavy upper lid makes the gaze sly instead of wide-eyed. */}
+      {/* Heavy upper lid keeps the sly Fitty-like expression. */}
       <Block position={[-sign * 0.008, 0.067, 0.065]} scale={[0.255, 0.065, 0.05]} material={m.skin} />
     </group>
   )
@@ -162,6 +166,7 @@ export default function SlimeBody({ skin }) {
           {/* Small, slightly mismatched eyes with drooping block eyelids. */}
           <Eye side="L" m={m} />
           <Eye side="R" m={m} />
+          <Eye side="C" m={m} />
 
           {/* Crooked pixel mouth: stepped black opening and two square teeth. */}
           <group position={[0.025, 0.43, 0.6]} rotation={[0, 0, -0.065]}>

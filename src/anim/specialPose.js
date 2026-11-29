@@ -76,28 +76,38 @@ export function poseSlime(root, parts, t, osU, weights) {
   const hopStride = Math.sin(phase)
   const walkStride = Math.sin(walkPhase)
   const hopLanding = Math.pow(Math.max(0, Math.cos(phase)), 10)
-  const walkLanding = Math.pow(Math.max(0, Math.cos(walkPhase)), 10)
 
-  y += Math.max(0, walkStride) * 0.045 * walk
-  bodyScale += walkLanding * 0.012 * walk
-  pitch += -Math.max(0, Math.cos(walkPhase)) * 0.025 * walk
+  // Heavier, more natural alternating gait: opposite hips and arms, a small
+  // weight shift through the oversized head, and a brief knee lift per step.
+  const leftDrive = Math.sin(walkPhase)
+  const rightDrive = Math.sin(walkPhase + Math.PI)
+  const leftLegSwing = leftDrive * 0.36 * walk + Math.sin(phase) * 0.24 * hop
+  const rightLegSwing = rightDrive * 0.36 * walk - Math.sin(phase) * 0.24 * hop
+  const leftKneeFlex = Math.max(0, Math.cos(walkPhase)) * 0.46 * walk
+  const rightKneeFlex = Math.max(0, Math.cos(walkPhase + Math.PI)) * 0.46 * walk
+
+  const walkBounce = Math.abs(Math.sin(walkPhase))
+  y += (0.008 + walkBounce * 0.026) * walk
+  bodyScale += (0.004 + hopLanding * 0.014) * hop
+  bodyScale += (walkBounce * 0.008 - 0.003) * walk
+  pitch += -Math.cos(walkPhase) * 0.035 * walk
+  roll += Math.sin(walkPhase) * 0.028 * walk
+  yaw += Math.sin(walkPhase * 0.5) * 0.012 * walk
+
   y += Math.max(0, hopStride) * 0.25 * hop
-  bodyScale += hopLanding * 0.018 * hop
 
-  const armSwing =
-    Math.sin(walkPhase) * 0.16 * walk +
-    Math.sin(phase) * 0.2 * hop +
-    Math.sin(t * 1.7) * 0.025 * idle
-  const legSwing = Math.sin(walkPhase) * 0.27 * walk + Math.sin(phase) * 0.24 * hop
+  const idleArm = Math.sin(t * 1.7) * 0.025 * idle
+  const leftArmSwing = -leftDrive * 0.2 * walk - Math.sin(phase) * 0.2 * hop + idleArm
+  const rightArmSwing = -rightDrive * 0.2 * walk + Math.sin(phase) * 0.2 * hop - idleArm
 
-  if (parts.armL) parts.armL.rotation.set(-0.025 - armSwing, 0, -0.035)
-  if (parts.armR) parts.armR.rotation.set(-0.025 + armSwing, 0, 0.035)
-  if (parts.elbowL) parts.elbowL.rotation.x = -0.04 + Math.max(0, armSwing) * 0.12
-  if (parts.elbowR) parts.elbowR.rotation.x = -0.04 + Math.max(0, -armSwing) * 0.12
-  if (parts.legL) parts.legL.rotation.x = legSwing
-  if (parts.legR) parts.legR.rotation.x = -legSwing
-  if (parts.kneeL) parts.kneeL.rotation.x = Math.max(0, -legSwing) * 0.18
-  if (parts.kneeR) parts.kneeR.rotation.x = Math.max(0, legSwing) * 0.18
+  if (parts.armL) parts.armL.rotation.set(-0.025 + leftArmSwing, 0, -0.035)
+  if (parts.armR) parts.armR.rotation.set(-0.025 + rightArmSwing, 0, 0.035)
+  if (parts.elbowL) parts.elbowL.rotation.x = -0.04 + Math.max(0, leftArmSwing) * 0.12
+  if (parts.elbowR) parts.elbowR.rotation.x = -0.04 + Math.max(0, rightArmSwing) * 0.12
+  if (parts.legL) parts.legL.rotation.x = leftLegSwing
+  if (parts.legR) parts.legR.rotation.x = rightLegSwing
+  if (parts.kneeL) parts.kneeL.rotation.x = leftKneeFlex + Math.max(0, -leftLegSwing) * 0.12
+  if (parts.kneeR) parts.kneeR.rotation.x = rightKneeFlex + Math.max(0, -rightLegSwing) * 0.12
 
   if (attack > 0.001) {
     const u = Math.min(SLIME_ATTACK_DURATION, Math.max(0, osU))
