@@ -37,7 +37,7 @@ function Arm({ side, m }) {
 
 function Leg({ side, m }) {
   const sign = side === 'L' ? -1 : 1
-  const toes = [-0.23, 0, 0.23]
+  const toes = [-0.225, 0, 0.225]
   return (
     // Tiny shin joins the rear of an oversized, forward-pointing voxel foot.
     <group name={'SlimeLeg' + side} position={[sign * 0.3, 0.34, 0]}>
@@ -61,7 +61,7 @@ function Leg({ side, m }) {
           key={index}
           name={'SlimeToe' + side + (index + 1)}
           position={[sign * 0.1 + x, -0.23, 0.79]}
-          scale={[0.19, 0.22, 0.32]}
+          scale={[0.2, 0.22, 0.32]}
           material={index === 1 ? m.light : m.skin}
         />
       ))}
