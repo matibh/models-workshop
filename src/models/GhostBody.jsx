@@ -67,7 +67,7 @@ export default function GhostBody({ skin }) {
         {/* Black eye pits and an open, screaming mouth. */}
         <mesh position={[-0.15, 1.08, 0.355]} rotation={[0, 0, -0.2]} scale={[1.1, 1.45, 0.45]}>
           <icosahedronGeometry args={[0.09, 0]} />
-          <meshBasicMaterial color="#071018" />
+          <meshStandardMaterial color="#071018" roughness={1} flatShading />
         </mesh>
         <mesh position={[0.15, 1.08, 0.355]} rotation={[0, 0, 0.2]} scale={[1.1, 1.45, 0.45]}>
           <icosahedronGeometry args={[0.09, 0]} />
@@ -75,7 +75,7 @@ export default function GhostBody({ skin }) {
         </mesh>
         <mesh position={[-0.15, 1.09, 0.395]} scale={[0.55, 0.6, 0.35]}>
           <icosahedronGeometry args={[0.05, 0]} />
-          <meshBasicMaterial {...glow} />
+          <meshStandardMaterial {...glow} />
         </mesh>
         <mesh position={[0.15, 1.09, 0.395]} scale={[0.55, 0.6, 0.35]}>
           <icosahedronGeometry args={[0.05, 0]} />
@@ -83,7 +83,7 @@ export default function GhostBody({ skin }) {
         </mesh>
         <mesh position={[0, 0.84, 0.37]} scale={[0.72, 1.35, 0.38]}>
           <icosahedronGeometry args={[0.075, 0]} />
-          <meshBasicMaterial {...dark} />
+          <meshStandardMaterial {...dark} />
         </mesh>
       </group>
     </group>
