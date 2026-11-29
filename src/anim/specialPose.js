@@ -74,7 +74,6 @@ export function poseSlime(root, parts, t, osU, weights) {
   }
 
   const hopStride = Math.sin(phase)
-  const walkStride = Math.sin(walkPhase)
   const hopLanding = Math.pow(Math.max(0, Math.cos(phase)), 10)
 
   // Heavier, more natural alternating gait: opposite hips and arms, a small
