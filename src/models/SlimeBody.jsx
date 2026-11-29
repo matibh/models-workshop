@@ -37,23 +37,34 @@ function Arm({ side, m }) {
 
 function Leg({ side, m }) {
   const sign = side === 'L' ? -1 : 1
+  const toes = [-0.23, 0, 0.23]
   return (
-    // Tiny visible shin, ending directly in an oversized creature-foot block.
+    // Tiny shin joins the rear of an oversized, forward-pointing voxel foot.
     <group name={'SlimeLeg' + side} position={[sign * 0.3, 0.34, 0]}>
       <Block
         name={'SlimeLegBlock' + side}
-        position={[0, -0.06, 0]}
+        position={[0, -0.06, -0.02]}
         scale={[0.25, 0.12, 0.28]}
         material={m.mid}
       />
-      {/* Huge 0.52 × 0.22 × 0.55 foot: intentionally wider and deeper
-          than the leg. Same creature material, no shoe/sole/toes. */}
+      {/* Main foot block: 0.65 wide × 0.28 high × 0.85 deep. */}
       <Block
         name={'SlimeFootBlock' + side}
         position={[sign * 0.1, -0.23, 0.22]}
-        scale={[0.52, 0.22, 0.55]}
+        scale={[0.65, 0.28, 0.85]}
         material={m.skin}
       />
+      {/* Exactly THREE chunky square toes on each foot. All project forward
+          along +Z, with visible gaps and individual block silhouettes. */}
+      {toes.map((x, index) => (
+        <Block
+          key={index}
+          name={'SlimeToe' + side + (index + 1)}
+          position={[sign * 0.1 + x, -0.23, 0.79]}
+          scale={[0.19, 0.22, 0.32]}
+          material={index === 1 ? m.light : m.skin}
+        />
+      ))}
       <group name={'SlimeKnee' + side} position={[0, -0.12, 0]} />
     </group>
   )
