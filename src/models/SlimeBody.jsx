@@ -50,7 +50,7 @@ function Leg({ side, m }) {
           than the leg. Same creature material, no shoe/sole/toes. */}
       <Block
         name={'SlimeFootBlock' + side}
-        position={[0, -0.23, 0.22]}
+        position={[sign * 0.1, -0.23, 0.22]}
         scale={[0.52, 0.22, 0.55]}
         material={m.skin}
       />
