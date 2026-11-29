@@ -21,7 +21,12 @@ export function getSlimeParts(root) {
 
 export function getGhostParts(root) {
   const body = root.getObjectByName('GhostBody')
-  return body ? { body } : null
+  if (!body) return null
+  return {
+    body,
+    armL: root.getObjectByName('GhostArmL'),
+    armR: root.getObjectByName('GhostArmR'),
+  }
 }
 
 export function poseSlime(root, parts, t, osU, weights) {
@@ -38,29 +43,33 @@ export function poseSlime(root, parts, t, osU, weights) {
   let rx = 0
   let ry = Math.sin(t * 0.55) * 0.025 * idle
 
-  y += (0.025 * Math.sin(t * 1.65)) * idle
+  y += (0.022 * Math.sin(t * 1.65)) * idle
   sx += 0.025 * Math.sin(t * 1.65 + 1.2) * idle
   sy += 0.035 * Math.sin(t * 1.65) * idle
 
+  // A short anticipation and a quick elastic landing sell the jelly material.
   const jump = Math.max(0, Math.sin(phase))
-  y += jump * 0.36 * hop
-  sx += jump * 0.12 * hop
-  sz += jump * 0.12 * hop
-  sy += -jump * 0.18 * hop + Math.pow(Math.max(0, Math.cos(phase)), 8) * -0.12 * hop
-  z += Math.sin(phase) * 0.035 * hop
-  ry += Math.sin(phase) * 0.045 * hop
+  const landing = Math.pow(Math.max(0, Math.cos(phase)), 10)
+  y += jump * 0.39 * hop
+  sx += (jump * 0.1 + landing * 0.15) * hop
+  sz += (jump * 0.1 + landing * 0.15) * hop
+  sy += (-jump * 0.2 - landing * 0.26) * hop
+  z += Math.sin(phase) * 0.045 * hop
+  ry += Math.sin(phase) * 0.055 * hop
+  rx += -Math.max(0, Math.cos(phase)) * 0.035 * hop
 
   if (attack > 0.001) {
     const u = Math.min(SLIME_ATTACK_DURATION, Math.max(0, osU))
     const crouch = smooth(u / 0.16) * (1 - smooth((u - 0.14) / 0.12))
     const launch = smooth((u - 0.15) / 0.12) * (1 - smooth((u - 0.48) / 0.12))
     const impact = smooth((u - 0.54) / 0.08) * (1 - smooth((u - 0.7) / 0.12))
-    y += (-0.08 * crouch + 0.56 * launch - 0.045 * impact) * attack
-    z += (0.42 * launch) * attack
-    sx += (0.18 * launch + 0.16 * impact) * attack
-    sz += (0.18 * launch + 0.16 * impact) * attack
-    sy += (-0.24 * crouch + 0.2 * launch - 0.3 * impact) * attack
-    rx += (-0.12 * launch + 0.05 * impact) * attack
+    const rebound = Math.sin(Math.max(0, u - 0.62) * 24) * Math.exp(-Math.max(0, u - 0.62) * 12)
+    y += (-0.1 * crouch + 0.58 * launch - 0.055 * impact + 0.05 * rebound) * attack
+    z += 0.46 * launch * attack
+    sx += (0.2 * launch + 0.2 * impact) * attack
+    sz += (0.2 * launch + 0.2 * impact) * attack
+    sy += (-0.28 * crouch + 0.22 * launch - 0.34 * impact + 0.06 * rebound) * attack
+    rx += (-0.16 * launch + 0.08 * impact) * attack
   }
 
   parts.body.position.set(0, y, z)
@@ -92,6 +101,8 @@ export function poseGhost(root, parts, t, osU, weights) {
   ry += drift * 0.1 * glide
   rz += Math.cos(t * GHOST_GLIDE_SPEED) * 0.07 * glide
 
+  let armSwing = Math.sin(t * 1.7) * 0.1
+  if (glide > 0.001) armSwing += -0.32 * glide
   if (scare > 0.001) {
     const u = Math.min(GHOST_SCARE_DURATION, Math.max(0, osU))
     const inhale = smooth(u / 0.2) * (1 - smooth((u - 0.24) / 0.18))
@@ -104,9 +115,12 @@ export function poseGhost(root, parts, t, osU, weights) {
     sz += (0.16 * lunge) * scare
     rx += (-0.18 * lunge + 0.12 * recoil) * scare
     rz += Math.sin(u * 22) * 0.035 * lunge * scare
+    armSwing += (0.85 * inhale + 1.05 * lunge - 0.5 * recoil) * scare
   }
 
   parts.body.position.set(0, y, z)
   parts.body.rotation.set(rx, ry, rz)
   parts.body.scale.set(sx, sy, sz)
+  if (parts.armL) parts.armL.rotation.z = armSwing
+  if (parts.armR) parts.armR.rotation.z = -armSwing
 }
