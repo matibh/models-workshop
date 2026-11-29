@@ -48,14 +48,14 @@ import { poseSlime, poseGhost, getSlimeParts, getGhostParts } from './anim/speci
 //
 // The actual pose math lives in ./anim/pose.js (poseCharacter) so it can be
 // reused off the render clock by the glTF baker (see ./export/bake.js).
-const MODES = ['idle', 'walk', 'walkRelax', 'walkGolem', 'march', 'sprint', 'sprintArmed', 'attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun', 'wolfIdle', 'wolfWalk', 'wolfRun', 'wolfBite', 'wolfHowl', 'slimeIdle', 'slimeHop', 'slimeAttack', 'slimeHit', 'slimeDeath', 'ghostFloat', 'ghostGlide', 'ghostScare']
+const MODES = ['idle', 'walk', 'walkRelax', 'walkGolem', 'march', 'sprint', 'sprintArmed', 'attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun', 'wolfIdle', 'wolfWalk', 'wolfRun', 'wolfBite', 'wolfHowl', 'slimeIdle', 'slimeWalk', 'slimeHop', 'slimeAttack', 'slimeHit', 'slimeDeath', 'ghostFloat', 'ghostGlide', 'ghostScare']
 // one-shot moves that play their envelope once on entering the mode
 const ONESHOT = ['attack', 'thrust', 'slash', 'golpeGolem', 'disparo', 'disparoM4', 'disparoRailgun', 'wolfBite', 'wolfHowl', 'slimeAttack', 'slimeHit', 'slimeDeath', 'ghostScare']
 
 export default function IdleAnimator({ children, seed = 0, mode = 'idle', replay = 0, onRoot = null }) {
   const root = useRef()
   const parts = useRef(null)
-  const weights = useRef({ idle: 1, walk: 0, walkRelax: 0, walkGolem: 0, march: 0, sprint: 0, sprintArmed: 0, attack: 0, thrust: 0, slash: 0, golpeGolem: 0, disparo: 0, disparoM4: 0, disparoRailgun: 0, wolfIdle: 0, wolfWalk: 0, wolfRun: 0, wolfBite: 0, wolfHowl: 0, slimeIdle: 0, slimeHop: 0, slimeAttack: 0, slimeHit: 0, slimeDeath: 0, ghostFloat: 0, ghostGlide: 0, ghostScare: 0 })
+  const weights = useRef({ idle: 1, walk: 0, walkRelax: 0, walkGolem: 0, march: 0, sprint: 0, sprintArmed: 0, attack: 0, thrust: 0, slash: 0, golpeGolem: 0, disparo: 0, disparoM4: 0, disparoRailgun: 0, wolfIdle: 0, wolfWalk: 0, wolfRun: 0, wolfBite: 0, wolfHowl: 0, slimeIdle: 0, slimeWalk: 0, slimeHop: 0, slimeAttack: 0, slimeHit: 0, slimeDeath: 0, ghostFloat: 0, ghostGlide: 0, ghostScare: 0 })
   const oneshotRef = useRef({ mode: null, start: 0, replay: -1 })
 
   useFrame((state, delta) => {
