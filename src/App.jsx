@@ -276,7 +276,7 @@ function App() {
   ]
   const slimeAnimations = [
     { id: 'slimeIdle', name: 'idle' },
-    { id: 'walk', name: 'caminar' },
+    { id: 'slimeWalk', name: 'caminar' }
     { id: 'slimeHop', name: 'saltar' },
     { id: 'slimeAttack', name: 'embestida' },
     { id: 'slimeHit', name: 'recibir daño' },
