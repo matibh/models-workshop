@@ -276,8 +276,11 @@ function App() {
   ]
   const slimeAnimations = [
     { id: 'slimeIdle', name: 'idle' },
+    { id: 'walk', name: 'caminar' },
     { id: 'slimeHop', name: 'saltar' },
     { id: 'slimeAttack', name: 'embestida' },
+    { id: 'slimeHit', name: 'recibir daño' },
+    { id: 'slimeDeath', name: 'muerte' },
   ]
   const ghostAnimations = [
     { id: 'ghostFloat', name: 'flotar' },
