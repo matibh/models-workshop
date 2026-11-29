@@ -88,7 +88,7 @@ export default function CubeSlimeZombieBody({ skin }) {
   }), [])
 
   return (
-    <group name="CubeSlimeZombieRoot" userData={{ rig: 'cubeSlime', skinId: skin?.id ?? 'cube_slime_zombie', normalizedHeight: 3.0 }}>
+    <group name="CubeSlimeZombieRoot" scale={[1, 1.1, 1]} userData={{ rig: 'cubeSlime', skinId: skin?.id ?? 'cube_slime_zombie', normalizedHeight: 3.0 }}>
       <group name="CubeSlimeBody">
         {/* Compact green torso, layered shoulders and blocky slime stains. */}
         <group name="CubeSlimeTorso" position={[0, 1.35, 0]} rotation={[0.08, 0, 0]}>

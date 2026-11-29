@@ -1,5 +1,3 @@
-import { Vector3 } from 'three'
-
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
 const smooth = (v) => { const x = clamp01(v); return x * x * (3 - 2 * x) }
 
@@ -64,6 +62,7 @@ export function poseCubeSlimeZombie(root, parts, t, osU, weights) {
   if (parts.body) {
     parts.body.position.set(0, y, 0)
     parts.body.rotation.set(pitch, yaw, roll)
+    parts.body.scale.setScalar(1)
   }
   if (parts.torso) parts.torso.rotation.x = 0.04 + Math.sin(t * 1.7) * 0.018 * idle + 0.05 * locomotion
   if (parts.head) {
@@ -74,7 +73,6 @@ export function poseCubeSlimeZombie(root, parts, t, osU, weights) {
     )
   }
 
-  const runSwing = Math.sin(phase)
   const armPulseL = -strideL * (0.15 * walk + 0.30 * run) + Math.sin(t * 1.7) * 0.025 * idle
   const armPulseR = -strideR * (0.15 * walk + 0.30 * run) - Math.sin(t * 1.7) * 0.025 * idle
   if (parts.armL) parts.armL.rotation.set(0.08 + armPulseL - 0.12 * run, 0.30 + 0.12 * walk + 0.25 * run, 0.035)
