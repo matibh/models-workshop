@@ -85,15 +85,16 @@ export function poseSlime(root, parts, t, osU, weights) {
   let y = 0
   let z = 0
   let bodyScale = 1
-  let pitch = 0
+  let pitch = 0.105 * idle + 0.15 * walk + 0.025 * hop
   let yaw = Math.sin(t * 0.55) * 0.025 * idle
   let roll = 0
 
   y += (0.5 + 0.5 * Math.sin(t * 1.65)) * 0.035 * idle
+  y -= 0.045 * walk
   bodyScale += Math.sin(t * 1.65) * 0.006 * idle
   if (parts.head) {
     parts.head.rotation.set(
-      Math.sin(t * 0.8) * 0.018 * idle,
+      0.055 + 0.045 * walk + Math.sin(t * 0.8) * 0.018 * idle,
       Math.sin(t * 0.48) * 0.035 * idle,
       Math.sin(t * 0.7) * 0.022 * idle
     )
@@ -124,10 +125,14 @@ export function poseSlime(root, parts, t, osU, weights) {
   const leftArmSwing = -leftStride * 0.2 * walk - Math.sin(phase) * 0.18 * hop + idleArm
   const rightArmSwing = -rightStride * 0.2 * walk + Math.sin(phase) * 0.18 * hop - idleArm
 
-  if (parts.armL) parts.armL.rotation.set(-0.025 + leftArmSwing, 0, -0.035)
-  if (parts.armR) parts.armR.rotation.set(-0.025 + rightArmSwing, 0, 0.035)
-  if (parts.elbowL) parts.elbowL.rotation.x = -0.04 + Math.max(0, leftArmSwing) * 0.12
-  if (parts.elbowR) parts.elbowR.rotation.x = -0.04 + Math.max(0, rightArmSwing) * 0.12
+  // The arms reach forward with bent elbows, not straight down at the sides.
+  const forwardReach = 0.48 + 0.22 * walk + 0.06 * hop
+  const leftReachSwing = Math.sin(walkPhase) * 0.11 * walk
+  const rightReachSwing = Math.sin(walkPhase + Math.PI) * 0.11 * walk
+  if (parts.armL) parts.armL.rotation.set(-0.025 + leftArmSwing, forwardReach + leftReachSwing, -0.035)
+  if (parts.armR) parts.armR.rotation.set(-0.025 + rightArmSwing, -forwardReach - rightReachSwing, 0.035)
+  if (parts.elbowL) parts.elbowL.rotation.x = -0.08 - 0.38 * walk + Math.max(0, leftArmSwing) * 0.12
+  if (parts.elbowR) parts.elbowR.rotation.x = -0.08 - 0.38 * walk + Math.max(0, rightArmSwing) * 0.12
   if (parts.jaw) parts.jaw.rotation.set(0, 0, 0)
   if (parts.tongue) {
     parts.tongue.rotation.set(Math.sin(t * 1.4) * 0.018 * idle, 0, Math.sin(t * 1.15) * 0.025 * idle)

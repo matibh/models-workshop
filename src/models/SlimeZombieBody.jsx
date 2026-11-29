@@ -130,9 +130,10 @@ function Arm({ side, m, g }) {
   const sign = side === 'L' ? -1 : 1
   const wrist = [sign * 0.36, -0.54, 0.02]
   const fingers = [
-    { start: [sign * -0.12, -0.12, 0.05], mid: [sign * -0.19, -0.28, 0.10], tip: [sign * -0.22, -0.45, 0.12] },
-    { start: [0, -0.15, 0.06], mid: [sign * -0.02, -0.37, 0.11], tip: [sign * -0.04, -0.56, 0.14] },
-    { start: [sign * 0.12, -0.12, 0.05], mid: [sign * 0.18, -0.27, 0.10], tip: [sign * 0.23, -0.43, 0.13] },
+    { start: [sign * -0.15, -0.12, 0.08], mid: [sign * -0.20, -0.33, 0.16], tip: [sign * -0.17, -0.56, 0.25] },
+    { start: [sign * -0.035, -0.15, 0.10], mid: [sign * -0.03, -0.39, 0.18], tip: [sign * 0.02, -0.64, 0.28] },
+    { start: [sign * 0.09, -0.13, 0.08], mid: [sign * 0.18, -0.34, 0.16], tip: [sign * 0.24, -0.55, 0.23] },
+    { start: [sign * 0.15, -0.035, 0.04], mid: [sign * 0.30, -0.18, 0.10], tip: [sign * 0.39, -0.37, 0.17] },
   ]
   return (
     <group name={'SlimeArm' + side} position={[sign * 0.48, 1.96, 0]}>
@@ -144,11 +145,14 @@ function Arm({ side, m, g }) {
         <group name={'SlimeWrist' + side} position={wrist}>
           <mesh geometry={g.small} scale={[0.12, 0.12, 0.13]} material={m.skinSolid} castShadow receiveShadow />
           <group name={'SlimeHand' + side} position={[0, -0.035, 0.035]}>
-            <mesh geometry={g.small} position={[sign * 0.02, -0.07, 0.03]} scale={[0.17, 0.19, 0.15]} material={m.skinSolid} castShadow receiveShadow />
+            <mesh geometry={g.small} position={[sign * 0.015, -0.075, 0.045]} scale={[0.22, 0.22, 0.17]} material={m.skinSolid} castShadow receiveShadow />
+            <mesh geometry={g.small} position={[sign * -0.075, -0.13, 0.10]} scale={[0.075, 0.08, 0.075]} material={m.skinLight} castShadow receiveShadow />
+            <mesh geometry={g.small} position={[sign * 0.055, -0.13, 0.10]} scale={[0.075, 0.08, 0.075]} material={m.skinSolid} castShadow receiveShadow />
             {fingers.map((finger, i) => (
               <group key={i} name={'SlimeClaw' + side + (i + 1)}>
-                <LimbSegment name={'SlimeFingerBase' + side + (i + 1)} start={finger.start} end={finger.mid} radiusStart={0.073} radiusEnd={0.052} material={m.skinSolid} />
-                <LimbSegment name={'SlimeFingerTip' + side + (i + 1)} start={finger.mid} end={finger.tip} radiusStart={0.052} radiusEnd={0.004} material={m.skinSolid} />
+                <LimbSegment name={'SlimeFingerBase' + side + (i + 1)} start={finger.start} end={finger.mid} radiusStart={i === 3 ? 0.075 : 0.082} radiusEnd={0.058} material={m.skinSolid} />
+                <mesh geometry={g.small} position={finger.mid} scale={[0.064, 0.068, 0.064]} material={m.skinLight} castShadow receiveShadow />
+                <LimbSegment name={'SlimeFingerTip' + side + (i + 1)} start={finger.mid} end={finger.tip} radiusStart={0.058} radiusEnd={0.0035} material={m.skinSolid} />
               </group>
             ))}
           </group>
