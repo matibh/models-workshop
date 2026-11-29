@@ -6,6 +6,7 @@ const smooth = (v) => {
 }
 
 export const SLIME_HOP_SPEED = 5.6
+export const SLIME_WALK_SPEED = 4.8
 export const SLIME_ATTACK_DURATION = 0.82
 export const SLIME_HIT_DURATION = 0.58
 export const SLIME_DEATH_DURATION = 1.25
@@ -13,7 +14,7 @@ export const GHOST_FLOAT_SPEED = 1.55
 export const GHOST_GLIDE_SPEED = 2.25
 export const GHOST_SCARE_DURATION = 1.05
 
-export const SLIME_MODES = ['slimeIdle', 'walk', 'slimeHop', 'slimeAttack', 'slimeHit', 'slimeDeath']
+export const SLIME_MODES = ['slimeIdle', 'slimeWalk', 'slimeHop', 'slimeAttack', 'slimeHit', 'slimeDeath']
 export const GHOST_MODES = ['ghostFloat', 'ghostGlide', 'ghostScare']
 
 export function getSlimeParts(root) {
@@ -45,11 +46,13 @@ export function getGhostParts(root) {
 
 export function poseSlime(root, parts, t, osU, weights) {
   const idle = (weights.slimeIdle ?? 0) + (weights.idle ?? 0)
-  const hop = (weights.slimeHop ?? 0) + (weights.walk ?? 0) + (weights.sprint ?? 0) + (weights.sprintArmed ?? 0)
+  const walk = (weights.slimeWalk ?? 0) + (weights.walk ?? 0)
+  const hop = (weights.slimeHop ?? 0) + (weights.sprint ?? 0) + (weights.sprintArmed ?? 0)
   const attack = weights.slimeAttack ?? 0
   const hit = weights.slimeHit ?? 0
   const death = weights.slimeDeath ?? 0
   const phase = t * SLIME_HOP_SPEED
+  const walkPhase = t * SLIME_WALK_SPEED
 
   let y = 0
   let sx = 1
@@ -65,16 +68,22 @@ export function poseSlime(root, parts, t, osU, weights) {
     parts.head.rotation.set(Math.sin(t * 0.8) * 0.025 * idle, Math.sin(t * 0.48) * 0.055 * idle, Math.sin(t * 0.7) * 0.035 * idle)
   }
 
-  const stride = Math.sin(phase)
-  const landing = Math.pow(Math.max(0, Math.cos(phase)), 10)
-  y += Math.max(0, stride) * 0.24 * hop
-  sx += (Math.max(0, stride) * 0.035 + landing * 0.12) * hop
-  sz += (Math.max(0, stride) * 0.035 + landing * 0.12) * hop
-  sy += (-Math.max(0, stride) * 0.08 - landing * 0.17) * hop
+  const hopStride = Math.sin(phase)
+  const walkStride = Math.sin(walkPhase)
+  const hopLanding = Math.pow(Math.max(0, Math.cos(phase)), 10)
+  const walkLanding = Math.pow(Math.max(0, Math.cos(walkPhase)), 10)
+  y += Math.max(0, walkStride) * 0.1 * walk + Math.max(0, hopStride) * 0.24 * hop
+  sx += (Math.max(0, walkStride) * 0.025 + walkLanding * 0.075) * walk
+  sx += (Math.max(0, hopStride) * 0.035 + hopLanding * 0.12) * hop
+  sz += (Math.max(0, walkStride) * 0.025 + walkLanding * 0.075) * walk
+  sz += (Math.max(0, hopStride) * 0.035 + hopLanding * 0.12) * hop
+  sy += (-Math.max(0, walkStride) * 0.035 - walkLanding * 0.1) * walk
+  sy += (-Math.max(0, hopStride) * 0.08 - hopLanding * 0.17) * hop
+  pitch += -Math.max(0, Math.cos(walkPhase)) * 0.035 * walk
   pitch += -Math.max(0, Math.cos(phase)) * 0.07 * hop
 
-  const armSwing = Math.sin(phase) * 0.34 * hop + Math.sin(t * 1.7) * 0.035 * idle
-  const legSwing = Math.sin(phase) * 0.3 * hop
+  const armSwing = Math.sin(phase) * 0.34 * hop + Math.sin(walkPhase) * 0.24 * walk + Math.sin(t * 1.7) * 0.035 * idle
+  const legSwing = Math.sin(phase) * 0.3 * hop + Math.sin(walkPhase) * 0.22 * walk
   if (parts.armL) parts.armL.rotation.set(-0.04 - armSwing, 0, -0.09 + 0.025 * Math.sin(t) * idle)
   if (parts.armR) parts.armR.rotation.set(-0.04 + armSwing, 0, 0.09 - 0.025 * Math.sin(t) * idle)
   if (parts.elbowL) parts.elbowL.rotation.x = -0.08 + Math.max(0, armSwing) * 0.2
